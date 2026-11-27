@@ -1,8 +1,6 @@
 package wow.character.model.equipment;
 
 import wow.character.model.character.Character;
-import wow.character.model.effect.EffectCollection;
-import wow.character.model.effect.EffectCollector;
 import wow.commons.model.categorization.ItemSlot;
 import wow.commons.model.categorization.ItemSlotGroup;
 import wow.commons.model.categorization.ItemType;
@@ -21,7 +19,7 @@ import static wow.commons.model.categorization.ItemSlot.*;
  * User: POlszewski
  * Date: 2021-09-27
  */
-public class Equipment implements EffectCollection {
+public class Equipment {
 	private final Character owner;
 	private final Map<ItemSlot, EquippableItem> itemsBySlot = new EnumMap<>(ItemSlot.class);
 
@@ -38,21 +36,16 @@ public class Equipment implements EffectCollection {
 	}
 
 	public EquipmentSnapshot getSnapshot() {
-		var itemsBySlot = new EnumMap<ItemSlot, EquippableItem>(ItemSlot.class);
+		var map = new EnumMap<ItemSlot, EquippableItem>(ItemSlot.class);
 
-		for (var entry : this.itemsBySlot.entrySet()) {
+		for (var entry : itemsBySlot.entrySet()) {
 			var slot = entry.getKey();
 			var item = entry.getValue();
 
-			itemsBySlot.put(slot, item.copy());
+			map.put(slot, item.copy());
 		}
 
-		return new EquipmentSnapshot(itemsBySlot);
-	}
-
-	@Override
-	public void collectEffects(EffectCollector collector) {
-		itemsBySlot.values().forEach(item -> item.collectEffects(collector));
+		return new EquipmentSnapshot(map);
 	}
 
 	public EquippableItem getHead() {
@@ -155,8 +148,8 @@ public class Equipment implements EffectCollection {
 		var unequipped = get(slot);
 
 		if (unequipped != null) {
-			unequipped.unlinkFromEquipment();
 			itemUnequipped(unequipped);
+			unequipped.unlinkFromEquipment();
 		}
 
 		if (item != null) {
@@ -191,7 +184,13 @@ public class Equipment implements EffectCollection {
 
 	public void setEquipment(Equipment equipment) {
 		for (var itemSlot : values()) {
-			equip(equipment.get(itemSlot), itemSlot);
+			var item = equipment.get(itemSlot);
+
+			if (item != null) {
+				item = item.copy();
+			}
+
+			equip(item, itemSlot);
 		}
 	}
 
@@ -436,9 +435,9 @@ public class Equipment implements EffectCollection {
 
 	private void enableMetaGem() {
 		metaSocket.setHasMatch(true);
+		owner.gemStatsAdded(metaSocket.getGem());
 
 		if (metaSocket.allSocketsHaveMatchingGems()) {
-			owner.gemStatsAdded(metaSocket.getGem());
 			owner.socketBonusAdded(metaSocket.getSocketBonus());
 		}
 	}

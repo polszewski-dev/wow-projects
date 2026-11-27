@@ -2,7 +2,6 @@ package wow.estimator.model.impl;
 
 import lombok.Getter;
 import wow.character.model.character.*;
-import wow.character.model.effect.EffectCollector;
 import wow.character.model.script.ScriptPathResolver;
 import wow.commons.model.character.CharacterClass;
 import wow.commons.model.character.Race;
@@ -89,6 +88,7 @@ public class PlayerImpl extends UnitImpl implements Player {
 		copy.setTarget(getTarget());
 		copy.setFocus(getFocus());
 		copy.getEffectInstances().copyFrom(getEffectInstances());
+		copy.getStatsView().copyOverridesFrom(getStatsView());
 		return copy;
 	}
 
@@ -104,13 +104,6 @@ public class PlayerImpl extends UnitImpl implements Player {
 
 	private boolean isSchoolPrevented(Ability ability) {
 		return getEffectInstances().isSchoolPrevented(ability.getSchool());
-	}
-
-	@Override
-	public void collectEffects(EffectCollector collector) {
-		super.collectEffects(collector);
-		getConsumables().collectEffects(collector);
-		getEffectInstances().collectEffects(collector);
 	}
 
 	@Override

@@ -1,13 +1,11 @@
 package wow.simulator.model.unit.impl;
 
-import lombok.RequiredArgsConstructor;
+import lombok.Getter;
 import lombok.Setter;
 import wow.character.model.character.BaseStatInfo;
 import wow.character.model.character.Character;
 import wow.character.model.character.CombatRatingInfo;
 import wow.character.model.character.impl.CharacterImpl;
-import wow.character.model.effect.EffectCollector;
-import wow.character.model.equipment.ItemSockets;
 import wow.character.model.script.ScriptPathResolver;
 import wow.character.model.snapshot.*;
 import wow.commons.model.AnyDuration;
@@ -16,7 +14,6 @@ import wow.commons.model.Percent;
 import wow.commons.model.character.*;
 import wow.commons.model.effect.Effect;
 import wow.commons.model.item.Item;
-import wow.commons.model.item.ItemSet;
 import wow.commons.model.pve.Phase;
 import wow.commons.model.pve.Side;
 import wow.commons.model.spell.*;
@@ -28,9 +25,11 @@ import wow.simulator.model.cooldown.CooldownInstance;
 import wow.simulator.model.cooldown.Cooldowns;
 import wow.simulator.model.effect.EffectInstance;
 import wow.simulator.model.effect.Effects;
+import wow.simulator.model.effect.impl.EffectInstanceImpl;
 import wow.simulator.model.effect.impl.NonPeriodicEffectInstance;
 import wow.simulator.model.event.EventBus;
 import wow.simulator.model.rng.Rng;
+import wow.simulator.model.stats.SimulatedStatsViewImpl;
 import wow.simulator.model.time.AnyTime;
 import wow.simulator.model.time.Time;
 import wow.simulator.model.unit.*;
@@ -66,6 +65,9 @@ public abstract class UnitImpl extends CharacterImpl implements Unit, Simulation
 	protected final Effects effects = new UnitEffects(this);
 	private final Cooldowns cooldowns = new Cooldowns(this);
 	private final EventBus eventBus = new EventBus(this);
+
+	@Getter
+	private final SimulatedStatsViewImpl statsView = new SimulatedStatsViewImpl(this);
 
 	private UnitState state;
 
@@ -880,7 +882,7 @@ public abstract class UnitImpl extends CharacterImpl implements Unit, Simulation
 	}
 
 	private void refreshResources() {
-		var stats = getStats();
+		var stats = getCharacterCalculationService().getBaseStatsSnapshot(this);
 		var maxHealth = stats.getMaxHealth();
 		var maxMana = stats.getMaxMana();
 		var currentHealth = resources.getCurrentHealth();
@@ -996,31 +998,12 @@ public abstract class UnitImpl extends CharacterImpl implements Unit, Simulation
 	}
 
 	@Override
-	public void collectEffects(EffectCollector collector) {
+	public void collectAuras(List<Effect> collector) {
 		if (deactivated) {
 			return;
 		}
 
-		var auraExcludingCollector = new AuraExcludingCollector(collector);
-
-		super.collectEffects(auraExcludingCollector);
-		effects.collectEffects(auraExcludingCollector);
-		getParty().getAuras().collectEffects(collector);
-	}
-
-	@Override
-	public void collectAuras(EffectCollector collector) {
-		if (deactivated) {
-			return;
-		}
-
-		getEquipment().collectEffects(collector);
-
-		for (var racial : getRacials()) {
-			collector.addEffect(racial);
-		}
-
-		effects.collectEffects(collector);
+		collector.addAll(statsView.getAuras());
 	}
 
 	@Override
@@ -1106,61 +1089,28 @@ public abstract class UnitImpl extends CharacterImpl implements Unit, Simulation
 	}
 
 	@Override
-	public void effectApplied(EffectInstance effectInstance) {
-		//todo
+	public void effectStarted(EffectInstance effectInstance) {
+		statsView.effectStarted(effectInstance);
 	}
 
 	@Override
-	public void effectExpired(EffectInstance effectInstance) {
-		//todo
+	public void effectRemovedFromQueue(EffectInstanceImpl effectInstance) {
+		statsView.effectRemovedFromQueue(effectInstance);
 	}
 
 	@Override
-	public void effectRemoved(EffectInstance effectInstance) {
-		//todo
-	}
-
-	@Override
-	public void effectStacked(EffectInstance effectInstance) {
-		//todo
+	public void effectStacked(EffectInstance effectInstance, int deltaStacks) {
+		statsView.effectStacked(effectInstance, deltaStacks);
 	}
 
 	@Override
 	public void effectStacksIncreased(EffectInstance effectInstance) {
-		//todo
+		statsView.effectStacksIncreased(effectInstance);
 	}
 
 	@Override
 	public void effectStacksDecreased(EffectInstance effectInstance) {
-		//todo
-	}
-
-	@RequiredArgsConstructor
-	private static class AuraExcludingCollector implements EffectCollector {
-		private final EffectCollector collector;
-
-		@Override
-		public void addEffect(Effect effect, int stackCount) {
-			if (effect.isAura() && !effect.hasAugmentedAbilities()) {
-				return;
-			}
-			collector.addEffect(effect, stackCount);
-		}
-
-		@Override
-		public void addActivatedAbility(ActivatedAbility activatedAbility) {
-			collector.addActivatedAbility(activatedAbility);
-		}
-
-		@Override
-		public void addItemSockets(ItemSockets itemSockets) {
-			collector.addItemSockets(itemSockets);
-		}
-
-		@Override
-		public void addItemSet(ItemSet itemSet) {
-			collector.addItemSet(itemSet);
-		}
+		statsView.effectStacksDecreased(effectInstance);
 	}
 
 	private interface UnitState {

@@ -3,7 +3,7 @@ package wow.estimator.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import wow.character.model.equipment.GemFilter;
 import wow.character.model.equipment.ItemFilter;
@@ -14,6 +14,7 @@ import wow.commons.model.categorization.ItemSlotGroup;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static wow.commons.model.categorization.ItemSlot.*;
 
 /**
  * User: POlszewski
@@ -24,90 +25,90 @@ class UpgradeServiceTest extends ServiceTest {
 	UpgradeService underTest;
 
 	@ParameterizedTest
-	@EnumSource(value = ItemSlot.class, names = {
-			"HEAD",
-			"NECK",
-			"SHOULDER",
-			"BACK",
-			"CHEST",
-			"WRIST",
-			"HANDS",
-			"WAIST",
-			"LEGS",
-			"FEET",
-			"RANGED"
+	@CsvSource({
+			"HEAD, 		79",
+			"NECK, 		69",
+			"SHOULDER, 	74",
+			"BACK, 		51",
+			"CHEST, 	91",
+			"WRIST, 	72",
+			"HANDS, 	71",
+			"WAIST, 	66",
+			"LEGS, 		81",
+			"FEET, 		68",
+			"RANGED, 	38",
 	})
-	void findUpgradesChestNoEquippedItems(ItemSlot itemSlot) {
+	void findUpgradesChestNoEquippedItems(ItemSlot itemSlot, int expectedResultSize) {
 		player.getEquipment().reset();
 
 		var slotGroup = ItemSlotGroup.getGroup(itemSlot).orElseThrow();
-		var upgrades = underTest.findUpgrades(player, slotGroup, ItemFilter.everything(), ItemLevelFilter.everything(), GemFilter.empty(), ENCHANT_NAMES, MAX_UPGRADES);
+		var upgrades = underTest.findUpgrades(player, slotGroup, ITEM_FILTER, ITEM_LEVEL_FILTER, GEM_FILTER, ENCHANT_NAMES, MAX_UPGRADES);
 
-		assertThat(upgrades).hasSize(10);
+		assertThat(upgrades).hasSize(expectedResultSize);
 	}
 
 	@ParameterizedTest
-	@EnumSource(value = ItemSlot.class, names = {
-			"HEAD",
-			"NECK",
-			"SHOULDER",
-			"BACK",
-			"CHEST",
-			"WRIST",
-			"HANDS",
-			"WAIST",
-			"LEGS",
-			"FEET",
-			"RANGED"
+	@CsvSource({
+			"HEAD, 		79",
+			"NECK, 		69",
+			"SHOULDER, 	74",
+			"BACK, 		48",
+			"CHEST, 	91",
+			"WRIST, 	72",
+			"HANDS, 	71",
+			"WAIST, 	66",
+			"LEGS, 		81",
+			"FEET, 		68",
+			"RANGED, 	36",
 	})
-	void findUpgradesChest(ItemSlot itemSlot) {
+	void findUpgradesChest(ItemSlot itemSlot, int expectedResultSize) {
 		player.equip(null, itemSlot);
 
 		var slotGroup = ItemSlotGroup.getGroup(itemSlot).orElseThrow();
-		var upgrades = underTest.findUpgrades(player, slotGroup, ItemFilter.everything(), ItemLevelFilter.everything(), GemFilter.empty(), ENCHANT_NAMES, MAX_UPGRADES);
+		var upgrades = underTest.findUpgrades(player, slotGroup, ITEM_FILTER, ITEM_LEVEL_FILTER, GEM_FILTER, ENCHANT_NAMES, MAX_UPGRADES);
 
-		assertThat(upgrades).hasSize(10);
+		assertThat(upgrades).hasSize(expectedResultSize);
 	}
 
 	@Test
 	void findUpgradesRings() {
-		player.equip(null, ItemSlot.FINGER_1);
-		player.equip(null, ItemSlot.FINGER_2);
+		player.equip(null, FINGER_1);
+		player.equip(null, FINGER_2);
 
-		var upgrades = underTest.findUpgrades(player, ItemSlotGroup.FINGERS, ItemFilter.everything(), ItemLevelFilter.everything(), GemFilter.empty(), ENCHANT_NAMES, MAX_UPGRADES);
+		var upgrades = underTest.findUpgrades(player, ItemSlotGroup.FINGERS, ITEM_FILTER, ITEM_LEVEL_FILTER, GEM_FILTER, ENCHANT_NAMES, MAX_UPGRADES);
 
-		assertThat(upgrades).hasSize(10);
+		assertThat(upgrades).hasSize(4975);
 	}
 
 	@Test
 	void findUpgradesTrinkets() {
-		player.equip(null, ItemSlot.TRINKET_1);
-		player.equip(null, ItemSlot.TRINKET_2);
+		player.equip(null, TRINKET_1);
+		player.equip(null, TRINKET_2);
 
-		var upgrades = underTest.findUpgrades(player, ItemSlotGroup.TRINKETS, ItemFilter.everything(), ItemLevelFilter.everything(), GemFilter.empty(), ENCHANT_NAMES, MAX_UPGRADES);
+		var upgrades = underTest.findUpgrades(player, ItemSlotGroup.TRINKETS, ITEM_FILTER, ITEM_LEVEL_FILTER, GEM_FILTER, ENCHANT_NAMES, MAX_UPGRADES);
 
-		assertThat(upgrades).hasSize(10);
+		assertThat(upgrades).hasSize(700);
 	}
 
 	@Test
 	void findUpgradesWeapons() {
-		player.equip(null, ItemSlot.MAIN_HAND);
-		player.equip(null, ItemSlot.OFF_HAND);
+		player.equip(null, MAIN_HAND);
+		player.equip(null, OFF_HAND);
 
-		var upgrades = underTest.findUpgrades(player, ItemSlotGroup.WEAPONS, ItemFilter.everything(), ItemLevelFilter.everything(), GemFilter.empty(), ENCHANT_NAMES, MAX_UPGRADES);
+		var upgrades = underTest.findUpgrades(player, ItemSlotGroup.WEAPONS, ITEM_FILTER, ITEM_LEVEL_FILTER, GEM_FILTER, ENCHANT_NAMES, MAX_UPGRADES);
 
-		assertThat(upgrades).hasSize(10);
+		assertThat(upgrades).hasSize(3177);
 	}
 
 	@Test
 	void getBestItemVariant() {
-		var item = underTest.getBestItemVariant(player, getItem("Sunfire Robe").getItem(), ItemSlot.CHEST, GemFilter.empty(), ENCHANT_NAMES);
+		var item = underTest.getBestItemVariant(player, getItem("Sunfire Robe").getItem(), CHEST, GEM_FILTER, ENCHANT_NAMES);
 
-		assertThat(item.getEnchant()).isNotNull();
+		assertThat(item.getEnchant().getName()).isEqualTo("Enchant Chest - Exceptional Stats");
 
-		for (var socket : item.getSockets()) {
-			assertThat(socket.getGem()).isNotNull();
-		}
+		assertThat(item.getSockets().getGem(0).getName()).isEqualTo("Runed Crimson Spinel");
+		assertThat(item.getSockets().getGem(1).getName()).isEqualTo("Runed Crimson Spinel");
+		assertThat(item.getSockets().getGem(2).getName()).isEqualTo("Runed Crimson Spinel");
 	}
 
 	@BeforeEach
@@ -135,5 +136,9 @@ class UpgradeServiceTest extends ServiceTest {
 			"Enchant Ring - Spellpower"
 	);
 
-	private static final int MAX_UPGRADES = 10;
+	private static final int MAX_UPGRADES = Integer.MAX_VALUE;
+
+	private static final ItemFilter ITEM_FILTER = ItemFilter.everything();
+	private static final ItemLevelFilter ITEM_LEVEL_FILTER = ItemLevelFilter.of(90, 70, 60);
+	private static final GemFilter GEM_FILTER = GemFilter.empty();
 }

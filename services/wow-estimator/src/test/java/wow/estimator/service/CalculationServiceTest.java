@@ -1,24 +1,23 @@
 package wow.estimator.service;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import wow.commons.model.config.Described;
-import wow.commons.model.spell.ActivatedAbility;
-import wow.commons.model.spell.SpellId;
-import wow.estimator.model.EffectList;
 import wow.estimator.model.SpecialAbility;
 import wow.test.commons.TalentNames;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static wow.commons.model.attribute.PowerType.SPELL_DAMAGE;
 import static wow.commons.model.buff.BuffCategory.SELF_BUFF;
 import static wow.commons.model.spell.SpellSchool.FIRE;
 import static wow.commons.model.spell.SpellSchool.SHADOW;
+import static wow.commons.model.spell.component.ComponentCommand.DealDamageDirectly;
 import static wow.estimator.constant.AbilityIds.CURSE_OF_DOOM;
 import static wow.estimator.constant.AbilityIds.SHADOW_BOLT;
+import static wow.test.commons.AbilityNames.THE_SKULL_OF_GULDAN;
 import static wow.test.commons.TestConstants.PRECISION;
 
 /**
@@ -38,46 +37,39 @@ class CalculationServiceTest extends ServiceTest {
 
 	@Test
 	void getRotationDps() {
-		var effectList = EffectList.createSolved(player);
-		var targetEffectList = EffectList.createSolvedForTarget(player);
-		var dps = calculationService.getRotationDps(player, player.getRotation(), effectList, targetEffectList);
+		var dps = calculationService.getRotationDps(player, player.getRotation());
 
 		assertThat(dps).isEqualTo(2799.67, PRECISION);
 	}
 
 	@Test
 	void getAccumulatedRotationStats() {
-		var stats = calculationService.getAccumulatedRotationStats(player, player.getRotation());
+		var ability = getAbility(SHADOW_BOLT);
+		var target = player.getTarget();
+		var command = (DealDamageDirectly) ability.getDirectCommands().getFirst();
 
-		var baseStats = stats.getBaseStats();
+		var stats = player.getStatsView();
+		var casterStats = stats.forSpell(ability, target);
+		var targetStats = target.getStatsView().forSpellTarget(ability, SPELL_DAMAGE, command);
 
-		assertThat(baseStats.getIntellect()).isEqualTo(424);
-		assertThat(baseStats.getIntellectPct()).isZero();
-		assertThat(baseStats.getBaseStatsPct()).isZero();
-		assertThat(baseStats.getStatsPct()).isEqualTo(10);
+		assertThat(stats.getIntellect()).isEqualTo(424);
+		assertThat(stats.getIntellectPct()).isZero();
+		assertThat(stats.getBaseStatsPct()).isZero();
+		assertThat(stats.getStatsPct()).isEqualTo(10);
 
-		var abilityStats = stats.get(SHADOW_BOLT);
+		assertThat(casterStats.getCastTime()).isEqualTo(-0.5);
+		assertThat(casterStats.getCastTimePct()).isZero();
+		assertThat(casterStats.getHasteRating()).isEqualTo(504);
+		assertThat(casterStats.getHastePct()).isZero();
 
-		assertThat(abilityStats.getCast().getCastTime()).isEqualTo(-0.5);
-		assertThat(abilityStats.getCast().getCastTimePct()).isZero();
-		assertThat(abilityStats.getCast().getHasteRating()).isEqualTo(504);
-		assertThat(abilityStats.getCast().getHastePct()).isZero();
-
-		var costStats = abilityStats.getCost();
-
-		assertThat(costStats.getManaCostPct()).isEqualTo(-5);
-
-		var targetStats = abilityStats.getTarget();
+		assertThat(casterStats.getManaCostPct()).isEqualTo(-5);
 
 		assertThat(targetStats.getAmountTakenPct()).isEqualTo(10);
 
-		var hitStats = abilityStats.getHit();
+		assertThat(casterStats.getHitRating()).isEqualTo(169);
+		assertThat(casterStats.getHitPct()).isEqualTo(3);
 
-		assertThat(hitStats.getHitRating()).isEqualTo(169);
-		assertThat(hitStats.getHitPct()).isEqualTo(3);
-
-		assertThat(stats.getStatConversions()).isEmpty();
-		assertThat(stats.getNonModifierEffects().stream().map(Described::getName).toList()).isEqualTo(List.of(
+		assertThat(stats.getNonModifierEffects().stream().map(Described::getName).toList()).hasSameElementsAs(List.of(
 				"Fel Domination",
 				"Demonic Sacrifice",
 				"Improved Shadow Bolt",
@@ -88,7 +80,7 @@ class CalculationServiceTest extends ServiceTest {
 				"Mana Spring Totem",
 				"Malefic Raiment - P2 bonus"
 		));
-		assertThat(stats.getActivatedAbilities().stream().map(Described::getName).toList()).isEqualTo(List.of(
+		assertThat(stats.getActivatedAbilities().stream().map(Described::getName).toList()).hasSameElementsAs(List.of(
 				"Shifting Naaru Sliver",
 				"The Skull of Gul'dan"
 		));
@@ -96,10 +88,12 @@ class CalculationServiceTest extends ServiceTest {
 
 	@Test
 	void getAccumulatedRotationStatsDirectComponentOnly() {
-		var stats = calculationService.getAccumulatedRotationStats(player, player.getRotation());
-		var abilityStats = stats.get(SHADOW_BOLT);
+		var ability = getAbility(SHADOW_BOLT);
+		var target = player.getTarget();
+		var command = (DealDamageDirectly) ability.getDirectCommands().getFirst();
 
-		var direct = abilityStats.getDirect();
+		var stats = player.getStatsView();
+		var direct = stats.forDirectSpellResolution(ability, target, SPELL_DAMAGE, command);
 
 		assertThat(direct.getAmount()).isZero();
 		assertThat(direct.getAmountPct()).isEqualTo(21);
@@ -112,9 +106,6 @@ class CalculationServiceTest extends ServiceTest {
 		assertThat(direct.getCritEffectPct()).isEqualTo(3);
 		assertThat(direct.getCritEffectMultiplierPct()).isEqualTo(100);
 		assertThat(direct.getCritCoeffPct()).isZero();
-
-		assertThat(abilityStats.getPeriodic()).isNull();
-		assertThat(abilityStats.getEffectDuration()).isNull();
 	}
 
 	@Test
@@ -173,24 +164,23 @@ class CalculationServiceTest extends ServiceTest {
 		assertThat(stats.getMaxMana()).isEqualTo(12155);
 	}
 
-	@Disabled
 	@Test
 	void getStats() {
 		var stats = calculationService.getStats(player, SELF_BUFF);
 
-		assertThat(stats.getSpellDamage()).isEqualTo(1444);
-		assertThat(stats.getSpellDamageBySchool()).containsEntry(SHADOW, 1498);
-		assertThat(stats.getSpellDamageBySchool()).containsEntry(FIRE, 1444);
+		assertThat(stats.getSpellDamage()).isEqualTo(1373);
+		assertThat(stats.getSpellDamageBySchool()).containsEntry(SHADOW, 1507);
+		assertThat(stats.getSpellDamageBySchool()).containsEntry(FIRE, 1453);
 		assertThat(stats.getSpellHitPctBonus()).isEqualTo(13.39, PRECISION);
 		assertThat(stats.getSpellHitPct()).isEqualTo(96.39, PRECISION);
-		assertThat(stats.getSpellCritPct()).isEqualTo(22.80, PRECISION);
+		assertThat(stats.getSpellCritPct()).isEqualTo(23.44, PRECISION);
 		assertThat(stats.getSpellHastePct()).isEqualTo(31.96, PRECISION);
 		assertThat(stats.getSpellHitRating()).isEqualTo(169);
-		assertThat(stats.getSpellCritRating()).isEqualTo(256);
+		assertThat(stats.getSpellCritRating()).isEqualTo(270);
 		assertThat(stats.getSpellHasteRating()).isEqualTo(504);
 		assertThat(stats.getStamina()).isEqualTo(646);
 		assertThat(stats.getIntellect()).isEqualTo(521);
-		assertThat(stats.getSpirit()).isEqualTo(142);
+		assertThat(stats.getSpirit()).isEqualTo(161);
 		assertThat(stats.getMaxHealth()).isEqualTo(10063);
 		assertThat(stats.getMaxMana()).isEqualTo(10440);
 	}
@@ -218,7 +208,7 @@ class CalculationServiceTest extends ServiceTest {
 
 	@Test
 	void getSpecialAbilityStats() {
-		var activatedAbility = (ActivatedAbility) spellRepository.getSpell(SpellId.of(132483), PHASE).orElseThrow();//The Skull of Gul'dan
+		var activatedAbility = getActivatedAbility(THE_SKULL_OF_GULDAN);
 		var stats = calculationService.getSpecialAbilityStats(SpecialAbility.of(activatedAbility), player);
 
 		assertThat(stats.getSpEquivalent()).isEqualTo(32.31, PRECISION);

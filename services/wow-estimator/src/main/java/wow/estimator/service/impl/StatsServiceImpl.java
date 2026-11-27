@@ -11,7 +11,6 @@ import wow.estimator.service.StatsService;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 import static wow.commons.model.buff.BuffCategory.*;
 import static wow.commons.model.effect.EffectSource.*;
@@ -60,19 +59,10 @@ public class StatsServiceImpl implements StatsService {
 
 	@Override
 	public List<SpecialAbilityStats> getSpecialAbilityStats(Player player) {
-		return getSpecialAbilities(player)
+		return player.getStatsView().getSpecialAbilities()
 				.sorted(compareSources())
 				.map(specialAbility -> calculationService.getSpecialAbilityStats(specialAbility, player))
 				.toList();
-	}
-
-	private Stream<SpecialAbility> getSpecialAbilities(Player player) {
-		var rotationStats = calculationService.getAccumulatedRotationStats(player, player.getRotation());
-
-		return Stream.concat(
-				rotationStats.getActivatedAbilities().stream().map(SpecialAbility::of),
-				rotationStats.getNonModifierEffects().stream().map(SpecialAbility::of)
-		);
 	}
 
 	private Comparator<SpecialAbility> compareSources() {

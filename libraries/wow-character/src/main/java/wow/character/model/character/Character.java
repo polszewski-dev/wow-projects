@@ -1,12 +1,16 @@
 package wow.character.model.character;
 
-import wow.character.model.effect.EffectCollection;
 import wow.character.model.equipment.Equipment;
 import wow.character.model.equipment.EquippableItem;
+import wow.character.model.stats.CasterStatsView;
+import wow.character.model.stats.StatsView;
+import wow.character.model.stats.TargetStatsView;
 import wow.character.model.talent.Talents;
 import wow.commons.model.Percent;
+import wow.commons.model.attribute.PowerType;
 import wow.commons.model.buff.Buff;
 import wow.commons.model.categorization.ItemSlot;
+import wow.commons.model.categorization.ItemSlotGroup;
 import wow.commons.model.categorization.PveRole;
 import wow.commons.model.character.*;
 import wow.commons.model.config.CharacterInfo;
@@ -17,9 +21,7 @@ import wow.commons.model.pve.GameVersion;
 import wow.commons.model.pve.GameVersionId;
 import wow.commons.model.pve.Phase;
 import wow.commons.model.pve.PhaseId;
-import wow.commons.model.spell.Ability;
-import wow.commons.model.spell.AbilityId;
-import wow.commons.model.spell.ResourceType;
+import wow.commons.model.spell.*;
 import wow.commons.model.talent.Talent;
 import wow.commons.model.talent.TalentTree;
 
@@ -27,11 +29,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
+import static wow.commons.model.spell.component.ComponentCommand.*;
+
 /**
  * User: POlszewski
  * Date: 2022-10-31
  */
-public interface Character extends CharacterInfo, EffectCollection {
+public interface Character extends CharacterInfo {
 	String getName();
 
 	Phase getPhase();
@@ -153,6 +157,14 @@ public interface Character extends CharacterInfo, EffectCollection {
 		getEquipment().equip(item);
 	}
 
+	default void equip(ItemSlotGroup slotGroup, EquippableItem[] itemOption) {
+		getEquipment().equip(slotGroup, itemOption);
+	}
+
+	default void unequip(ItemSlotGroup slotGroup) {
+		getEquipment().unequip(slotGroup);
+	}
+
 	default void setEquipment(Equipment equipment) {
 		getEquipment().setEquipment(equipment);
 	}
@@ -249,6 +261,8 @@ public interface Character extends CharacterInfo, EffectCollection {
 		setActivePet(null);
 	}
 
+	StatsView getStatsView();
+
 	void itemStatsAdded(Item item);
 
 	void itemStatsRemoved(Item item);
@@ -280,4 +294,52 @@ public interface Character extends CharacterInfo, EffectCollection {
 	void consumableEnabled(Consumable consumable);
 
 	void consumableDisabled(Consumable consumable);
+
+	default CasterStatsView forSpell(Spell spell, Character target) {
+		return getStatsView().forSpell(spell, target);
+	}
+
+	default CasterStatsView forAnySpell() {
+		return getStatsView().forAnySpell();
+	}
+
+	default CasterStatsView forAnySpellResolution(PowerType powerType, SpellSchool spellSchool) {
+		return getStatsView().forAnySpellResolution(powerType, spellSchool);
+	}
+
+	default CasterStatsView forDirectSpellResolution(Spell spell, Character target, PowerType powerType, ChangeHealthDirectly command) {
+		return getStatsView().forDirectSpellResolution(spell, target, powerType, command);
+	}
+
+	default CasterStatsView forPeriodicSpellResolution(Spell spell, Character target, PowerType powerType, PeriodicCommand command) {
+		return getStatsView().forPeriodicSpellResolution(spell, target, powerType, command);
+	}
+
+	default CasterStatsView forSpellEffectDuration(Spell spell, Character target, ApplyEffect command) {
+		return getStatsView().forSpellEffectDuration(spell, target, command);
+	}
+
+	default CasterStatsView forSpellSummonDuration(Spell spell, Character target) {
+		return getStatsView().forSpellSummonDuration(spell, target);
+	}
+
+	default CasterStatsView forSpellStats(Spell spell, Character target) {
+		return getStatsView().forSpellStats(spell, target);
+	}
+
+	default TargetStatsView forSpellTarget(Spell spell, PowerType powerType) {
+		return getStatsView().forSpellTarget(spell, powerType);
+	}
+
+	default TargetStatsView forSpellTarget(Spell spell, PowerType powerType, DirectCommand command) {
+		return getStatsView().forSpellTarget(spell, powerType, command);
+	}
+
+	default TargetStatsView forSpellTarget(Spell spell, PowerType powerType, PeriodicCommand command) {
+		return getStatsView().forSpellTarget(spell, powerType, command);
+	}
+
+	default TargetStatsView forSpellEffectTarget(Spell spell, ApplyEffect command) {
+		return getStatsView().forSpellEffectTarget(spell, command);
+	}
 }

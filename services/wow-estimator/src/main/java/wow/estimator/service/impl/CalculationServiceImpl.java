@@ -2,10 +2,6 @@ package wow.estimator.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
-import wow.character.model.character.Character;
-import wow.character.model.snapshot.AccumulatedCasterStats;
-import wow.character.model.snapshot.AccumulatedOwnerStats;
-import wow.character.model.snapshot.AccumulatedTargetStats;
 import wow.character.model.snapshot.StatSummary;
 import wow.character.service.CharacterCalculationService;
 import wow.character.service.CharacterService;
@@ -13,19 +9,20 @@ import wow.commons.model.Duration;
 import wow.commons.model.attribute.AttributeId;
 import wow.commons.model.attribute.Attributes;
 import wow.commons.model.buff.BuffCategory;
-import wow.commons.model.effect.Effect;
 import wow.commons.model.effect.impl.AttributeEffect;
 import wow.commons.model.spell.Ability;
 import wow.estimator.model.*;
 import wow.estimator.service.CalculationService;
-import wow.estimator.util.*;
+import wow.estimator.util.RotationDpsCalculator;
+import wow.estimator.util.RotationStatsCalculator;
+import wow.estimator.util.SpecialAbilitySolver;
+import wow.estimator.util.StatEquivalentFinder;
 
-import java.util.List;
 import java.util.stream.Stream;
 
 import static wow.commons.model.attribute.AttributeId.*;
-import static wow.commons.model.attribute.PowerType.SPELL_DAMAGE;
-import static wow.commons.model.spell.component.ComponentCommand.*;
+import static wow.commons.model.spell.component.ComponentCommand.DealDamageDirectly;
+import static wow.commons.model.spell.component.ComponentCommand.DealDamagePeriodically;
 
 /**
  * User: POlszewski
@@ -40,146 +37,64 @@ public class CalculationServiceImpl implements CalculationService {
 
 	@Override
 	public double getTalentSpEquivalent(String talentName, Player player) {
-		var copy = player.copy();
-
-		copy.getTalents().disable(talentName);
-		characterService.updateAfterRestrictionChange(copy);
-
-		var baseEffectList = EffectList.createSolved(copy);
-		var rotationStats = getAccumulatedRotationStats(player, player.getRotation());
-		var targetDps = getRotationDps(player, player.getRotation(), rotationStats);
+		var playerWithDisabledTalent = playerWithDisabledTalent(player, talentName);
+		var targetDps = getRotationDps(player, player.getRotation());
 
 		var finder = StatEquivalentFinder.forTargetDps(
-				baseEffectList, targetDps, copy, copy.getRotation(), this
+				targetDps, playerWithDisabledTalent, playerWithDisabledTalent.getRotation(), this
 		);
 
 		return finder.getDpsStatEquivalent();
 	}
 
-	@Override
-	public double getRotationDps(Player player, Rotation rotation, EffectList effectList, EffectList targetEffectList) {
-		var rotationStats = getAccumulatedRotationStats(player, rotation, effectList, targetEffectList);
+	private Player playerWithDisabledTalent(Player player, String talentName) {
+		var copy = player.copy();
 
-		return getRotationDps(player, rotation, rotationStats);
+		copy.getTalents().disable(talentName);
+		characterService.updateAfterRestrictionChange(copy);
+		return copy;
 	}
 
 	@Override
-	public double getRotationDps(Player player, Rotation rotation, AccumulatedRotationStats rotationStats) {
+	public double getRotationDps(Player player, Rotation rotation) {
 		var calculator = new RotationDpsCalculator(
 				rotation,
-				ability -> getSnapshot(player, ability, rotationStats)
+				ability -> getSnapshot(player, ability)
 		);
 
 		calculator.calculate();
 		return calculator.getDps();
 	}
 
-	@Override
-	public AccumulatedRotationStats getAccumulatedRotationStats(Player player, Rotation rotation) {
-		var effectList = EffectList.createSolved(player);
-		var targetEffectList = EffectList.createSolvedForTarget(player);
-
-		return getAccumulatedRotationStats(player, rotation, effectList, targetEffectList);
-	}
-
-	@Override
-	public AccumulatedRotationStats getAccumulatedRotationStats(Player player, Rotation rotation, EffectList effectList, EffectList targetEffectList) {
-		var result = new AccumulatedRotationStats();
-		var baseStats = getAccumulatedBaseStats(player, effectList, result);
-
-		result.setBaseStats(baseStats);
-
-		for (var ability : rotation.getAbilities()) {
-			var abilityStats = getAccumulatedDamagingAbilityStats(player, ability, effectList, targetEffectList);
-
-			result.addStats(ability, abilityStats);
-		}
-
-		return result;
-	}
-
-	private AccumulatedOwnerStats getAccumulatedBaseStats(Player player, EffectList effectList, NonModifierHandler nonModifierHandler) {
-		var stats = AccumulatedOwnerStats.forBaseStats(player);
-		effectList.accumulateAttributes(stats, nonModifierHandler);
-		return stats;
-	}
-
-	private AccumulatedDamagingAbilityStats getAccumulatedDamagingAbilityStats(Player player, Ability ability, EffectList effectList, EffectList targetEffectList) {
-		var stats = newAccumulatedDamagingAbilityStats(player, ability);
-		effectList.accumulateAttributes(stats, null);
-		targetEffectList.accumulateAttributes(stats.getTarget(), null);
-		return stats;
-	}
-
-	private AccumulatedDamagingAbilityStats newAccumulatedDamagingAbilityStats(Player player, Ability ability) {
-		var stats = new AccumulatedDamagingAbilityStats();
-
-		var target = player.getTarget();
-		var directCommand = getDamagingDirectCommand(ability);
-		var periodicCommand = getDamagingPeriodicCommand(ability);
-
-		stats.setAbility(ability);
-		stats.setDirectCommand(directCommand);
-		stats.setPeriodicCommand(periodicCommand);
-
-		var castStats = AccumulatedCasterStats.forSpellCast(player, ability, target);
-		var costStats = AccumulatedCasterStats.forSpellCost(player, ability, target);
-		var targetStats = AccumulatedTargetStats.forSpellTarget(player, ability, SPELL_DAMAGE);
-		var hitStats = AccumulatedCasterStats.forSpellHit(player, ability, target);
-
-		stats.setCast(castStats);
-		stats.setCost(costStats);
-		stats.setTarget(targetStats);
-		stats.setHit(hitStats);
-
-		if (directCommand != null) {
-			var directComponentStats = AccumulatedCasterStats.forDirectSpellResolution(player, ability, target, SPELL_DAMAGE, directCommand);
-
-			stats.setDirect(directComponentStats);
-		}
-
-		var applyEffectCommands = ability.getApplyEffectCommands();
-
-		if (!applyEffectCommands.isEmpty()) {
-			var command = applyEffectCommands.getFirst();
-			var periodicStats = AccumulatedCasterStats.forPeriodicSpellResolution(player, ability, target, SPELL_DAMAGE, periodicCommand);
-			var effectDurationStats = AccumulatedCasterStats.forSpellEffectDuration(player, ability, target, command);
-			var receivedEffectStats = AccumulatedTargetStats.forSpellEffectTarget(target, ability, command);
-
-			stats.setPeriodic(periodicStats);
-			stats.setEffectDuration(effectDurationStats);
-			stats.setReceivedEffectStats(receivedEffectStats);
-		}
-
-		return stats;
-	}
-
 	private DealDamageDirectly getDamagingDirectCommand(Ability ability) {
-		return ability.getDirectCommands().stream()
-				.filter(DealDamageDirectly.class::isInstance)
-				.map(x -> (DealDamageDirectly) x)
-				.findAny()
-				.orElse(null);
+		for (var directCommand : ability.getDirectCommands()) {
+			if (directCommand instanceof DealDamageDirectly dealDamageDirectly) {
+				return dealDamageDirectly;
+			}
+		}
+
+		return null;
 	}
 
 	private DealDamagePeriodically getDamagingPeriodicCommand(Ability ability) {
-		return ability.getApplyEffectCommands().stream()
-				.map(ApplyEffect::effect)
-				.map(Effect::getPeriodicCommands)
-				.flatMap(List::stream)
-				.filter(DealDamagePeriodically.class::isInstance)
-				.map(x -> (DealDamagePeriodically) x)
-				.findAny()
-				.orElse(null);
+		for (var applyCommand : ability.getApplyEffectCommands()) {
+			var periodicCommands = applyCommand.effect().getPeriodicCommands();
+
+			for (var periodicCommand : periodicCommands) {
+				if (periodicCommand instanceof DealDamagePeriodically dealDamagePeriodically) {
+					return dealDamagePeriodically;
+				}
+			}
+		}
+
+		return null;
 	}
 
 	@Override
 	public RotationStats getRotationStats(Player player, Rotation rotation) {
-		var rotationStats = getAccumulatedRotationStats(player, rotation);
-
 		var calculator = new RotationStatsCalculator(
 				rotation,
-				ability -> getSnapshot(player, ability, rotationStats.copy())
+				ability -> getSnapshot(player, ability)
 		);
 
 		calculator.calculate();
@@ -187,55 +102,51 @@ public class CalculationServiceImpl implements CalculationService {
 	}
 
 	private Snapshot getSnapshot(Player player, Ability ability) {
-		var rotationStats = getAccumulatedRotationStats(player, Rotation.onlyFiller(ability));
-
-		return getSnapshot(player, ability, rotationStats);
-	}
-
-	private Snapshot getSnapshot(Player player, Ability ability, AccumulatedRotationStats rotationStats) {
-		var abilityStats = rotationStats.get(ability.getAbilityId());
-		var baseStats = rotationStats.getBaseStats();
-		var target = player.getTarget();
-		var snapshot = new Snapshot();
-
-		snapshot.setAbility(ability);
-
-		var base = characterCalculationService.getBaseStatsSnapshot(player, baseStats);
+		var snapshot = new Snapshot(player, ability);
+		var base = characterCalculationService.getBaseStatsSnapshot(player);
 
 		snapshot.setBase(base);
-		abilityStats.solveStatConversions(rotationStats.getStatConversions());
-		calculateDamagingSpellStats(player, ability, abilityStats, target, snapshot);
+		calculateDamagingSpellStats(snapshot);
 
-		var recalculate = specialAbilitySolver.solveAbilities(snapshot, abilityStats, rotationStats, player);
+		var statsView = player.getStatsView();
+		var savePoint = statsView.getSavePoint();
+		var recalculate = specialAbilitySolver.solveAbilities(snapshot);
 
 		if (recalculate) {
-			calculateDamagingSpellStats(player, ability, abilityStats, target, snapshot);
+			calculateDamagingSpellStats(snapshot);
 		}
+
+		statsView.rollbackTo(savePoint);
 
 		return snapshot;
 	}
 
-	private void calculateDamagingSpellStats(Player player, Ability ability, AccumulatedDamagingAbilityStats abilityStats, Character target, Snapshot snapshot) {
-		var cast = characterCalculationService.getSpellCastSnapshot(player, ability, abilityStats.getCast());
-		var cost = characterCalculationService.getSpellCostSnapshot(player, ability, abilityStats.getCost());
-		var hitPct = characterCalculationService.getSpellHitPct(player, target, abilityStats.getHit());
+	private void calculateDamagingSpellStats(Snapshot snapshot) {
+		var player = snapshot.getPlayer();
+		var ability = snapshot.getAbility();
+		var target = snapshot.getTarget();
+
+		var cast = characterCalculationService.getSpellCastSnapshot(player, ability, target);
+		var cost = characterCalculationService.getSpellCostSnapshot(player, ability, target);
+		var hitPct = characterCalculationService.getSpellHitPct(player, ability, target);
 
 		snapshot.setCast(cast);
 		snapshot.setCost(cost);
 		snapshot.setHitPct(hitPct);
 
-		var targetStats = abilityStats.getTarget();
+		var directCommand = getDamagingDirectCommand(ability);
 
-		if (abilityStats.getDirectCommand() != null) {
-			var direct = characterCalculationService.getDirectSpellComponentSnapshot(player, abilityStats.getDirectCommand(), abilityStats.getDirect(), targetStats);
+		if (directCommand != null) {
+			var direct = characterCalculationService.getDirectSpellDamageSnapshot(player, ability, target, directCommand);
 
 			snapshot.setDirect(direct);
 		}
 
 		if (!ability.getApplyEffectCommands().isEmpty()) {
 			var command = ability.getApplyEffectCommands().getFirst();
-			var periodic = characterCalculationService.getPeriodicComponentSnapshot(abilityStats.getPeriodicCommand(), abilityStats.getPeriodic(), targetStats);
-			var effectDuration = characterCalculationService.getEffectDurationSnapshot(player, ability, command, abilityStats.getEffectDuration(), abilityStats.getReceivedEffectStats());
+			var periodicCommand = getDamagingPeriodicCommand(ability);
+			var periodic = characterCalculationService.getPeriodicSpellDamageSnapshot(player, ability, target, periodicCommand);
+			var effectDuration = characterCalculationService.getEffectDurationSnapshot(player, ability, target, command);
 
 			snapshot.setPeriodic(periodic);
 			snapshot.setEffectDuration(effectDuration);
@@ -334,15 +245,6 @@ public class CalculationServiceImpl implements CalculationService {
 
 	@Override
 	public SpecialAbilityStats getSpecialAbilityStats(SpecialAbility specialAbility, Player player) {
-		var spEquivalent = getSpEquivalent(specialAbility, player);
-
-		return new SpecialAbilityStats(
-				specialAbility,
-				spEquivalent
-		);
-	}
-
-	private double getSpEquivalent(SpecialAbility specialAbility, Player player) {
 		var finder = StatEquivalentFinder.forReplacedSpecialAbility(
 				specialAbility,
 				player,
@@ -350,6 +252,12 @@ public class CalculationServiceImpl implements CalculationService {
 				this
 		);
 
-		return finder.getDpsStatEquivalent();
+		var spEquivalent = finder.getDpsStatEquivalent();
+
+		return new SpecialAbilityStats(
+				specialAbility,
+				spEquivalent
+		);
 	}
+
 }

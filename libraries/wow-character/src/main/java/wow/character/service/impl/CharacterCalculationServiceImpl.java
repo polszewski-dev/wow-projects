@@ -26,18 +26,8 @@ public class CharacterCalculationServiceImpl implements CharacterCalculationServ
 	}
 
 	@Override
-	public BaseStatsSnapshot getBaseStatsSnapshot(Character character, AccumulatedOwnerStats stats) {
-		return BaseStatsCalculations.getBaseStatsSnapshot(character, stats);
-	}
-
-	@Override
 	public SpellCastSnapshot getSpellCastSnapshot(Character caster, Ability ability, Character target) {
 		return CastCalculations.getSpellCastSnapshot(caster, ability, target);
-	}
-
-	@Override
-	public SpellCastSnapshot getSpellCastSnapshot(Character caster, Ability ability, AccumulatedCasterStats castStats) {
-		return CastCalculations.getSpellCastSnapshot(caster, ability, castStats);
 	}
 
 	@Override
@@ -46,28 +36,13 @@ public class CharacterCalculationServiceImpl implements CharacterCalculationServ
 	}
 
 	@Override
-	public SpellCostSnapshot getSpellCostSnapshot(Character caster, Ability ability, AccumulatedCasterStats costStats) {
-		return CostCalculations.getSpellCostSnapshot(caster, ability, costStats);
-	}
-
-	@Override
 	public double getSpellHitPct(Character caster, Spell spell, Character target) {
 		return HitCalculations.getSpellHitPct(caster, spell, target);
 	}
 
 	@Override
-	public double getSpellHitPct(Character caster, Character target, AccumulatedCasterStats hitStats) {
-		return HitCalculations.getSpellHitPct(caster, target, hitStats);
-	}
-
-	@Override
 	public EffectDurationSnapshot getEffectDurationSnapshot(Character caster, Spell spell, Character target, ApplyEffect command) {
 		return EffectCalculations.getEffectDurationSnapshot(caster, spell, target, command);
-	}
-
-	@Override
-	public EffectDurationSnapshot getEffectDurationSnapshot(Character caster, Spell spell, ApplyEffect command, AccumulatedCasterStats durationStats, AccumulatedTargetStats receivedEffectStats) {
-		return EffectCalculations.getEffectDurationSnapshot(caster, spell, command, durationStats, receivedEffectStats);
 	}
 
 	@Override
@@ -86,11 +61,6 @@ public class CharacterCalculationServiceImpl implements CharacterCalculationServ
 	}
 
 	@Override
-	public DirectSpellComponentSnapshot getDirectSpellComponentSnapshot(Character caster, ChangeHealthDirectly command, AccumulatedCasterStats spellStats, AccumulatedTargetStats targetStats) {
-		return DirectComponentCalculations.getDirectSpellComponentSnapshot(caster, command, spellStats, targetStats);
-	}
-
-	@Override
 	public PeriodicSpellComponentSnapshot getPeriodicSpellDamageSnapshot(Character caster, Spell spell, Character target, DealDamagePeriodically command) {
 		return PeriodicComponentCalculations.getPeriodicSpellDamageSnapshot(caster, spell, target, command);
 	}
@@ -98,11 +68,6 @@ public class CharacterCalculationServiceImpl implements CharacterCalculationServ
 	@Override
 	public PeriodicSpellComponentSnapshot getPeriodicHealingSnapshot(Character caster, Spell spell, Character target, HealPeriodically command) {
 		return PeriodicComponentCalculations.getPeriodicHealingSnapshot(caster, spell, target, command);
-	}
-
-	@Override
-	public PeriodicSpellComponentSnapshot getPeriodicComponentSnapshot(ChangeHealthPeriodically command, AccumulatedCasterStats spellStats, AccumulatedTargetStats targetStats) {
-		return PeriodicComponentCalculations.getPeriodicComponentSnapshot(command, spellStats, targetStats);
 	}
 
 	@Override
@@ -117,7 +82,7 @@ public class CharacterCalculationServiceImpl implements CharacterCalculationServ
 
 	@Override
 	public EffectAugmentations getEffectAugmentations(Character caster, Spell spell, Character target) {
-		return EffectCalculations.getEffectAugmentations(caster, spell, target);
+		return caster.getStatsView().getEffectAugmentations(spell, target);
 	}
 
 	@Override

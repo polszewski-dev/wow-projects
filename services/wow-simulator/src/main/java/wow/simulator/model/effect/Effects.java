@@ -1,7 +1,5 @@
 package wow.simulator.model.effect;
 
-import wow.character.model.effect.EffectCollection;
-import wow.character.model.effect.EffectCollector;
 import wow.commons.model.character.FormType;
 import wow.commons.model.effect.Effect;
 import wow.commons.model.spell.AbilityId;
@@ -24,7 +22,7 @@ import static wow.commons.model.effect.EffectScope.GLOBAL;
  * User: POlszewski
  * Date: 2023-08-16
  */
-public abstract class Effects implements SimulationContextSource, EffectCollection {
+public abstract class Effects implements SimulationContextSource {
 	private final Map<EffectInstanceId, EffectInstance> effectsById = new HashMap<>();
 
 	public void addEffect(EffectInstance effect, EffectReplacementMode replacementMode) {
@@ -164,13 +162,6 @@ public abstract class Effects implements SimulationContextSource, EffectCollecti
 		return getEffect(effectName)
 				.map(EffectInstance::getNumStacks)
 				.orElse(0);
-	}
-
-	@Override
-	public void collectEffects(EffectCollector collector) {
-		for (var effect : effectsById.values()) {
-			collector.addEffect(effect, effect.getNumStacks());
-		}
 	}
 
 	public Stream<EffectInstance> getStream() {

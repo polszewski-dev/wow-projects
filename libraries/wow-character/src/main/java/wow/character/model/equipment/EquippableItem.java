@@ -1,8 +1,6 @@
 package wow.character.model.equipment;
 
 import wow.character.model.Copyable;
-import wow.character.model.effect.EffectCollection;
-import wow.character.model.effect.EffectCollector;
 import wow.commons.model.categorization.ItemSlot;
 import wow.commons.model.categorization.ItemType;
 import wow.commons.model.effect.Effect;
@@ -17,7 +15,7 @@ import java.util.stream.IntStream;
  * User: POlszewski
  * Date: 2021-09-27
  */
-public class EquippableItem implements EffectCollection, Copyable<EquippableItem> {
+public class EquippableItem implements Copyable<EquippableItem> {
 	private final Item item;
 	private final ItemSockets sockets;
 	private Enchant enchant;
@@ -171,23 +169,6 @@ public class EquippableItem implements EffectCollection, Copyable<EquippableItem
 		return sockets.allSocketsHaveMatchingGems(numRed, numYellow, numBlue);
 	}
 
-	@Override
-	public void collectEffects(EffectCollector collector) {
-		collector.addEffects(item.getEffects());
-		if (enchant != null) {
-			collector.addEffect(enchant.getEffect());
-		}
-		if (sockets.getSocketCount() > 0) {
-			collector.addItemSockets(sockets);
-		}
-		if (item.getItemSet() != null) {
-			collector.addItemSet(item.getItemSet());
-		}
-		if (item.getActivatedAbility() != null) {
-			collector.addActivatedAbility(item.getActivatedAbility());
-		}
-	}
-
 	public int getGemCount(SocketType socketType) {
 		return sockets.getGemCount(socketType);
 	}
@@ -240,6 +221,9 @@ public class EquippableItem implements EffectCollection, Copyable<EquippableItem
 	}
 
 	void linkToEquipment(Equipment equipment) {
+		if (this.equipment != null && this.equipment != equipment) {
+			throw new IllegalArgumentException();
+		}
 		this.equipment = equipment;
 	}
 

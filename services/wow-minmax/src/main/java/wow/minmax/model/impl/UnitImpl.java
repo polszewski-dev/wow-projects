@@ -5,6 +5,8 @@ import lombok.Setter;
 import wow.character.model.character.BaseStatInfo;
 import wow.character.model.character.CombatRatingInfo;
 import wow.character.model.character.impl.CharacterImpl;
+import wow.character.model.stats.StatsView;
+import wow.character.model.stats.impl.StatsViewImpl;
 import wow.commons.model.Percent;
 import wow.commons.model.character.CharacterClass;
 import wow.commons.model.character.CreatureType;
@@ -23,6 +25,7 @@ import java.util.List;
 @Getter
 @Setter
 public abstract class UnitImpl extends CharacterImpl implements Unit {
+	private final StatsView statsView;
 	private Percent healthPct = Percent._100;
 
 	protected UnitImpl(
@@ -38,6 +41,7 @@ public abstract class UnitImpl extends CharacterImpl implements Unit {
 			List<Talent> availableTalents
 	) {
 		super(name, phase, characterClass, level, creatureType, race, side, baseStatInfo, combatRatingInfo, availableTalents);
+		this.statsView = new StatsViewImpl(this).init();
 	}
 
 	@Override

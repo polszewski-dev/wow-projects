@@ -109,11 +109,4 @@ public class Rotation implements Copyable<Rotation> {
 
 	private static final AbilityId CURSE_OF_DOOM = AbilityId.of("Curse of Doom");
 	private static final AbilityId CURSE_OF_AGONY = AbilityId.of("Curse of Agony");
-
-	public List<Ability> getAbilities() {
-		var result = new ArrayList<Ability>(cooldowns.size() + 1);
-		result.addAll(cooldowns);
-		result.add(filler);
-		return result;
-	}
 }

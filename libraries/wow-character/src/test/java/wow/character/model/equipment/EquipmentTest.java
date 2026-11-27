@@ -663,6 +663,37 @@ class EquipmentTest extends WowCharacterSpringTest {
 		);
 	}
 
+	@Test
+	void only_one_gem_is_enough_to_enable_meta_gem() {
+		var head = getItem("Hydromancer's Headwrap");
+		var meta = getGem("Mystical Skyfire Diamond");
+
+		head.insertGem(0, blueGem);
+		head.insertGem(1, meta);
+
+		resetEvents();
+
+		equipment.equip(head);
+
+		assertEvents(
+				new ItemStatsAdded(head),
+				new GemStatsAdded(blueGem),
+				new GemStatsAdded(meta),
+				new SocketBonusAdded(head.getSocketBonus())
+		);
+
+		resetEvents();
+
+		equipment.equip(null, HEAD);
+
+		assertEvents(
+				new ItemStatsRemoved(head),
+				new GemStatsRemoved(blueGem),
+				new SocketBonusRemoved(head.getSocketBonus()),
+				new GemStatsRemoved(meta)
+		);
+	}
+
 	TestPlayerCharacter player;
 	Equipment equipment;
 
@@ -717,7 +748,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		shoulderEnchant = getEnchant("Greater Inscription of the Orb");
 
 		metaGem = getGem("Chaotic Skyfire Diamond");
-		redGem = getGem(32196);
+		redGem = getGem("Runed Crimson Spinel");
 		orangeGem = getGem("Reckless Pyrestone");
 		yellowGem = getGem("Quick Lionseye");
 		greenGem = getGem("Forceful Seaspray Emerald");

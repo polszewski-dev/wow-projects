@@ -3,11 +3,11 @@ package wow.simulator.model.unit.impl;
 import lombok.Getter;
 import wow.character.model.character.BaseStatInfo;
 import wow.character.model.character.CombatRatingInfo;
-import wow.character.model.effect.EffectCollector;
 import wow.commons.model.Duration;
 import wow.commons.model.character.CharacterClass;
 import wow.commons.model.character.CreatureType;
 import wow.commons.model.character.Race;
+import wow.commons.model.effect.Effect;
 import wow.commons.model.pve.Phase;
 import wow.commons.model.pve.Side;
 import wow.commons.model.talent.Talent;
@@ -43,13 +43,8 @@ public class NonPlayerImpl extends UnitImpl implements NonPlayer, UnitParty.OnAd
 	}
 
 	@Override
-	public void collectAuras(EffectCollector collector) {
+	public void collectAuras(List<Effect>  collector) {
 		// void
-	}
-
-	@Override
-	public void collectEffects(EffectCollector collector) {
-		effects.collectEffects(collector);
 	}
 
 	@Override

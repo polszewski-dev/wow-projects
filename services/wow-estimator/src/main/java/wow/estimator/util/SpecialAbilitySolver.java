@@ -9,10 +9,12 @@ import wow.commons.model.effect.component.EventType;
 import wow.commons.model.spell.Ability;
 import wow.commons.model.spell.AbilityId;
 import wow.commons.model.spell.ActivatedAbility;
-import wow.estimator.model.*;
+import wow.estimator.model.Player;
+import wow.estimator.model.ProcInfo;
+import wow.estimator.model.Snapshot;
+import wow.estimator.model.stats.EstimatedStatsView;
 import wow.estimator.repository.ProcInfoRepository;
 
-import static wow.character.model.snapshot.AttributePredicates.OWNER_OR_AURAS;
 import static wow.commons.model.attribute.AttributeId.CRIT_COEFF_PCT;
 import static wow.commons.model.effect.component.EventType.*;
 
@@ -25,36 +27,37 @@ import static wow.commons.model.effect.component.EventType.*;
 public class SpecialAbilitySolver {
 	private final ProcInfoRepository procInfoRepository;
 
-	public boolean solveAbilities(Snapshot snapshot, AccumulatedDamagingAbilityStats abilityStats, AccumulatedRotationStats rotationStats, Player player) {
-		boolean recalculate = false;
+	public boolean solveAbilities(Snapshot snapshot) {
+		var statsView = snapshot.getStatsView();
 
-		for (int i = 0; i < rotationStats.getNonModifierEffectCount(); ++i) {
-			var effect = rotationStats.getNonModifierEffect(i);
-			var stackCount = rotationStats.getNonModifierStackCount(i);
+		var recalculate = false;
 
-			recalculate |= solveNonModifierEffect(effect, stackCount, snapshot, abilityStats, player);
+		for (var effect : statsView.getNonModifierEffects()) {
+			var stackCount = effect.getMaxStacks();
+
+			recalculate |= solveNonModifierEffect(effect, stackCount, snapshot);
 		}
 
-		for (var activatedAbility : rotationStats.getActivatedAbilities()) {
-			recalculate |= solveActivatedAbility(activatedAbility, abilityStats);
+		for (var activatedAbility : statsView.getActivatedAbilities()) {
+			recalculate |= solveActivatedAbility(activatedAbility, statsView);
 		}
 
 		return recalculate;
 	}
 
-	private boolean solveNonModifierEffect(Effect effect, int stackCount, Snapshot snapshot, AccumulatedDamagingAbilityStats abilityStats, Player player) {
+	private boolean solveNonModifierEffect(Effect effect, int stackCount, Snapshot snapshot) {
 		return switch (effect.getId().value()) {
-			case -17793 -> solveImprovedShadowBoltProc(1, snapshot, abilityStats);
-			case -17796 -> solveImprovedShadowBoltProc(2, snapshot, abilityStats);
-			case -17801 -> solveImprovedShadowBoltProc(3, snapshot, abilityStats);
-			case -17802 -> solveImprovedShadowBoltProc(4, snapshot, abilityStats);
-			case -17803 -> solveImprovedShadowBoltProc(5, snapshot, abilityStats);
-			default -> solveProc(effect, snapshot, abilityStats, player);
+			case -17793 -> solveImprovedShadowBoltProc(1, snapshot);
+			case -17796 -> solveImprovedShadowBoltProc(2, snapshot);
+			case -17801 -> solveImprovedShadowBoltProc(3, snapshot);
+			case -17802 -> solveImprovedShadowBoltProc(4, snapshot);
+			case -17803 -> solveImprovedShadowBoltProc(5, snapshot);
+			default -> solveProc(effect, snapshot);
 		};
 	}
 
-	private boolean solveProc(Effect effect, Snapshot snapshot, AccumulatedDamagingAbilityStats abilityStats, Player player) {
-		var procEvent = getProcEvent(effect, snapshot.getAbility(), player);
+	private boolean solveProc(Effect effect, Snapshot snapshot) {
+		var procEvent = getProcEvent(effect, snapshot.getAbility(), snapshot.getPlayer());
 
 		if (procEvent == null) {
 			return false;
@@ -86,14 +89,17 @@ public class SpecialAbilitySolver {
 		}
 
 		var uptime = getProcUptime(procEvent, snapshot, procChance);
+		var statsView = snapshot.getStatsView();
 
-		abilityStats.accumulateAttributes(modifierAttributeList, appliedEffect.getMaxStacks() * uptime, OWNER_OR_AURAS);
+		statsView.addAttributeOverrides(modifierAttributeList, appliedEffect.getMaxStacks() * uptime);
 
 		return true;
 	}
 
 	private Event getProcEvent(Effect effect, Ability ability, Player player) {
-		var events = effect.getEvents().stream().filter(x -> hasDamagingSpellEvent(x) && isConditionMet(x, ability, player)).toList();
+		var events = effect.getEvents().stream()
+				.filter(event -> hasDamagingSpellEvent(event) && isConditionMet(event, ability, player))
+				.toList();
 
 		return switch (events.size()) {
 			case 0 -> null;
@@ -122,7 +128,7 @@ public class SpecialAbilitySolver {
 				eventType == SPELL_RESISTED;
 	}
 
-	private boolean solveActivatedAbility(ActivatedAbility activatedAbility, AccumulatedDamagingAbilityStats abilityStats) {
+	private boolean solveActivatedAbility(ActivatedAbility activatedAbility, EstimatedStatsView statsView) {
 		var effectApplication = activatedAbility.getEffectApplication();
 
 		if (effectApplication == null) {
@@ -140,12 +146,12 @@ public class SpecialAbilitySolver {
 		var cooldown = activatedAbility.getCooldown().getSeconds();
 		var uptime = cooldown != 0 ? duration / cooldown : 1;
 
-		abilityStats.accumulateAttributes(modifierAttributeList, command.numStacks() * uptime, OWNER_OR_AURAS);
+		statsView.addAttributeOverrides(modifierAttributeList, command.numStacks() * uptime);
 
 		return true;
 	}
 
-	private boolean solveImprovedShadowBoltProc(int rank, Snapshot snapshot, AccumulatedDamagingAbilityStats abilityStats) {
+	private boolean solveImprovedShadowBoltProc(int rank, Snapshot snapshot) {
 		if (!snapshot.getAbility().getAbilityId().equals(SHADOW_BOLT)) {
 			return false;
 		}
@@ -157,7 +163,9 @@ public class SpecialAbilitySolver {
 			return false;
 		}
 
-		abilityStats.accumulateAttribute(CRIT_COEFF_PCT, extraCritCoeff);
+		var statsView = snapshot.getStatsView();
+
+		statsView.addAttributeOverride(CRIT_COEFF_PCT, extraCritCoeff);
 
 		return true;
 	}
@@ -185,7 +193,7 @@ public class SpecialAbilitySolver {
 		var hitChance = snapshot.getHitPct() / 100;
 		var critChance = snapshot.getCritPct() / 100;
 
-		return switch (procEvent.types().get(0)) {
+		return switch (procEvent.types().getFirst()) {
 			case SPELL_CAST -> 1;
 			case SPELL_HIT -> hitChance;
 			case SPELL_CRIT -> critChance;

@@ -1,8 +1,8 @@
 package wow.estimator.util;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import wow.estimator.model.*;
+import wow.estimator.model.Player;
+import wow.estimator.model.Rotation;
+import wow.estimator.model.SpecialAbility;
 import wow.estimator.service.CalculationService;
 
 import java.util.function.DoubleUnaryOperator;
@@ -11,15 +11,19 @@ import java.util.function.DoubleUnaryOperator;
  * User: POlszewski
  * Date: 2023-03-20
  */
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class StatEquivalentFinder {
 	private final double targetDps;
-	private final Player player;
+	private final Player workingCopy;
 	private final Rotation rotation;
 
-	private final AccumulatedRotationStats rotationStats;
-
 	private final CalculationService calculationService;
+
+	private StatEquivalentFinder(double targetDps, Player player, Rotation rotation, CalculationService calculationService) {
+		this.targetDps = targetDps;
+		this.workingCopy = player.copy();
+		this.rotation = rotation;
+		this.calculationService = calculationService;
+	}
 
 	public static StatEquivalentFinder forAdditionalSpecialAbility(
 			SpecialAbility specialAbility,
@@ -27,14 +31,10 @@ public class StatEquivalentFinder {
 			Rotation rotation,
 			CalculationService calculationService
 	) {
-		var totalStats = EffectList.createSolved(player);
-		var baseEffectList = totalStats.copy();
-		var targetEffectList = EffectList.createSolvedForTarget(player);
-		var targetStats = withAbility(specialAbility, totalStats);
-		var targetDps = calculationService.getRotationDps(player, rotation, targetStats, EffectList.createSolvedForTarget(player));
-		var rotationStats = calculationService.getAccumulatedRotationStats(player, rotation, baseEffectList, targetEffectList);
+		var playerWithAbility = withAbility(player, specialAbility);
+		var targetDps = calculationService.getRotationDps(playerWithAbility, rotation);
 
-		return new StatEquivalentFinder(targetDps, player, rotation, rotationStats, calculationService);
+		return forTargetDps(targetDps, player, rotation, calculationService);
 	}
 
 	public static StatEquivalentFinder forReplacedSpecialAbility(
@@ -43,39 +43,35 @@ public class StatEquivalentFinder {
 			Rotation rotation,
 			CalculationService calculationService
 	) {
-		var totalStats = EffectList.createSolved(player);
-		var baseEffectList = withoutAbility(specialAbility, totalStats);
-		var targetEffectList = EffectList.createSolvedForTarget(player);
-		var targetStats =  totalStats.copy();
-		var targetDps = calculationService.getRotationDps(player, rotation, targetStats, EffectList.createSolvedForTarget(player));
-		var rotationStats = calculationService.getAccumulatedRotationStats(player, rotation, baseEffectList, targetEffectList);
+		var playerWithoutAbility = withoutAbility(player, specialAbility);
+		var targetDps = calculationService.getRotationDps(player, rotation);
 
-		return new StatEquivalentFinder(targetDps, player, rotation, rotationStats, calculationService);
+		return forTargetDps(targetDps, playerWithoutAbility, rotation, calculationService);
 	}
 
-	private static EffectList withAbility(SpecialAbility specialAbility, EffectList totalStats) {
-		var copy = totalStats.copy();
-		copy.addEffect(specialAbility);
+	private static Player withAbility(Player player, SpecialAbility specialAbility) {
+		var copy = player.copy();
+
+		copy.getStatsView().addSpecialAbilityOverride(specialAbility);
+
 		return copy;
 	}
 
-	private static EffectList withoutAbility(SpecialAbility specialAbility, EffectList totalStats) {
-		var copy = totalStats.copy();
-		copy.removeEffect(specialAbility);
+	private static Player withoutAbility(Player player, SpecialAbility specialAbility) {
+		var copy = player.copy();
+
+		copy.getStatsView().removeSpecialAbilityOverride(specialAbility);
+
 		return copy;
 	}
 
 	public static StatEquivalentFinder forTargetDps(
-			EffectList baseEffectList,
 			double targetDps,
 			Player player,
 			Rotation rotation,
 			CalculationService calculationService
 	) {
-		var targetEffectList = EffectList.createSolvedForTarget(player);
-		var rotationStats = calculationService.getAccumulatedRotationStats(player, rotation, baseEffectList, targetEffectList);
-
-		return new StatEquivalentFinder(targetDps, player, rotation, rotationStats, calculationService);
+		return new StatEquivalentFinder(targetDps, player, rotation, calculationService);
 	}
 
 	public double getDpsStatEquivalent() {
@@ -100,9 +96,11 @@ public class StatEquivalentFinder {
 	}
 
 	private double getRotationDps(double increase) {
-		var copy = rotationStats.copy();
+		var statsView = workingCopy.getStatsView();
 
-		copy.increasePower(increase);
-		return calculationService.getRotationDps(player, rotation, copy);
+		statsView.increasePower(increase);
+		var result = calculationService.getRotationDps(workingCopy, rotation);
+		statsView.rollbackLastOverride();
+		return result;
 	}
 }

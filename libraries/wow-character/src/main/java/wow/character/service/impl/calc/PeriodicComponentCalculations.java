@@ -1,8 +1,6 @@
 package wow.character.service.impl.calc;
 
 import wow.character.model.character.Character;
-import wow.character.model.snapshot.AccumulatedCasterStats;
-import wow.character.model.snapshot.AccumulatedTargetStats;
 import wow.character.model.snapshot.PeriodicSpellComponentSnapshot;
 import wow.commons.model.attribute.PowerType;
 import wow.commons.model.spell.Spell;
@@ -16,13 +14,6 @@ import static wow.commons.model.spell.component.ComponentCommand.*;
  * Date: 2026-10-25
  */
 public class PeriodicComponentCalculations extends ComponentCalculations {
-	private static AccumulatedCasterStats getAccumulatedPeriodicComponentStats(Character caster, Spell spell, Character target, PowerType powerType, PeriodicCommand command) {
-		var spellStats = AccumulatedCasterStats.forPeriodicSpellResolution(caster, spell, target, powerType, command);
-
-		accumulateEffects(caster, spellStats);
-		return spellStats;
-	}
-
 	public static PeriodicSpellComponentSnapshot getPeriodicSpellDamageSnapshot(Character caster, Spell spell, Character target, DealDamagePeriodically command) {
 		return getPeriodicComponentSnapshot(caster, spell, target, command, SPELL_DAMAGE);
 	}
@@ -32,20 +23,16 @@ public class PeriodicComponentCalculations extends ComponentCalculations {
 	}
 
 	private static PeriodicSpellComponentSnapshot getPeriodicComponentSnapshot(Character caster, Spell spell, Character target, ChangeHealthPeriodically command, PowerType powerType) {
-		var spellStats = getAccumulatedPeriodicComponentStats(caster, spell, target, powerType, command);
-		var targetStats = getAccumulatedTargetStats(spell, target, powerType, command);
-
-		return getPeriodicComponentSnapshot(command, spellStats, targetStats);
-	}
-
-	public static PeriodicSpellComponentSnapshot getPeriodicComponentSnapshot(ChangeHealthPeriodically command, AccumulatedCasterStats spellStats, AccumulatedTargetStats targetStats) {
-		var snapshot = new PeriodicSpellComponentSnapshot(command);
+		var spellStats = caster.forPeriodicSpellResolution(spell, target, powerType, command);
+		var targetStats = target.forSpellTarget(spell, powerType, command);
 
 		var amount = getSpellAmount(spellStats, targetStats);
 		var amountPct = getSpellAmountPct(spellStats, targetStats);
 		var power = (int) spellStats.getPower();
 		var powerPct = spellStats.getPowerPct();
 		var coeff = getPowerCoefficient(command.coefficient(), spellStats);
+
+		var snapshot = new PeriodicSpellComponentSnapshot(command);
 
 		snapshot.setAmount(amount);
 		snapshot.setAmountPct(amountPct);

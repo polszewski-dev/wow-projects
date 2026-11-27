@@ -9,7 +9,7 @@ import static wow.test.commons.AbilityNames.CURSE_OF_THE_ELEMENTS;
  * User: POlszewski
  * Date: 2026-03-16
  */
-class CurseOfTheElementsAssetTest extends TbcAssetTest {//todo brakuje duzo assetow!!!
+class CurseOfTheElementsAssetTest extends TbcAssetTest {
 	@Test
 	void target_has_effect() {
 		assertHasEffect(target, CURSE_OF_THE_ELEMENTS);

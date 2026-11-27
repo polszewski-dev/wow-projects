@@ -80,11 +80,10 @@ public abstract class WowCharacterSpringTest {
 	}
 
 	protected Gem getGem(String name) {
+		if (name.equals("Runed Crimson Spinel")) {
+			return gemRepository.getGem(GemId.of(32196), PHASE).orElseThrow();
+		}
 		return gemRepository.getGem(name, PHASE).orElseThrow();
-	}
-
-	protected Gem getGem(int gemId) {
-		return gemRepository.getGem(GemId.of(gemId), PHASE).orElseThrow();
 	}
 
 	protected Enchant getEnchant(String name) {

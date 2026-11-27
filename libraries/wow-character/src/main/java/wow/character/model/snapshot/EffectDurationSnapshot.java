@@ -17,6 +17,6 @@ public class EffectDurationSnapshot {
 	private Duration tickInterval;
 
 	public double getDurationSeconds() {
-		return ((Duration) duration).getSeconds();
+		return duration.getSeconds();
 	}
 }

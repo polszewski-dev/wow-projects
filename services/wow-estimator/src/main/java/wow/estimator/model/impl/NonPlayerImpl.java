@@ -4,7 +4,6 @@ import lombok.Getter;
 import wow.character.model.character.BaseStatInfo;
 import wow.character.model.character.CombatRatingInfo;
 import wow.character.model.character.Spellbook;
-import wow.character.model.effect.EffectCollector;
 import wow.commons.model.character.CharacterClass;
 import wow.commons.model.character.CreatureType;
 import wow.commons.model.character.Race;
@@ -76,11 +75,7 @@ public class NonPlayerImpl extends UnitImpl implements NonPlayer {
 		copy.setTarget(getTarget());
 		copy.setFocus(getFocus());
 		copy.getEffectInstances().copyFrom(getEffectInstances());
+		copy.getStatsView().copyOverridesFrom(getStatsView());
 		return copy;
-	}
-
-	@Override
-	public void collectEffects(EffectCollector collector) {
-		getEffectInstances().collectEffects(collector);
 	}
 }

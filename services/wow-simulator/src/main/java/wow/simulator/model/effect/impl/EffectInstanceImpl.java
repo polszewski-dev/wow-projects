@@ -100,7 +100,11 @@ public abstract class EffectInstanceImpl extends Action implements EffectInstanc
 	@Override
 	protected void onStarted() {
 		effectListChanged();
-		owner.effectApplied(this);
+
+		if (target != null) {
+			target.effectStarted(this);
+		}
+
 		getGameLog().effectApplied(this);
 		fireDeferredEvents();
 	}
@@ -109,7 +113,6 @@ public abstract class EffectInstanceImpl extends Action implements EffectInstanc
 	protected void onFinished() {
 		this.removed = true;
 
-		owner.effectExpired(this);
 		getGameLog().effectExpired(this);
 
 		if (onEffectFinished != null) {
@@ -124,8 +127,6 @@ public abstract class EffectInstanceImpl extends Action implements EffectInstanc
 	protected void onInterrupted() {
 		this.removed = true;
 		getScheduler().rescheduleInterruptedActionToPresent(this, endTime);
-
-		owner.effectRemoved(this);
 		getGameLog().effectRemoved(this);
 		effectListChanged();
 		fireEffectEnded();
@@ -135,6 +136,7 @@ public abstract class EffectInstanceImpl extends Action implements EffectInstanc
 	public void onRemovedFromQueue() {
 		super.onRemovedFromQueue();
 		if (target != null) {
+			target.effectRemovedFromQueue(this);
 			((UnitImpl) target).detach(this);
 		}
 		effectListChanged();
@@ -208,10 +210,18 @@ public abstract class EffectInstanceImpl extends Action implements EffectInstanc
 
 		var parentContext = ((EffectInstanceImpl) newEffect).effectUpdateContext.getParentContext();
 
+		var numStacksBefore = numStacks;
+
 		resetDuration();
 		addStacks(newEffect.getNumStacks(), parentContext);
 		addCounters(newEffect.getNumCounters(), parentContext);
-		owner.effectStacked(this);
+
+		var deltaStacks = numStacks - numStacksBefore;
+
+		if (target != null && deltaStacks != 0) {
+			target.effectStacked(this, deltaStacks);
+		}
+
 		getGameLog().effectStacked(this);
 		fireDeferredEvents();
 	}
@@ -222,9 +232,17 @@ public abstract class EffectInstanceImpl extends Action implements EffectInstanc
 			return;
 		}
 
+		var numStacksBefore = numStacks;
+
 		resetDuration();
 		addStacks(1, parentContext);
-		owner.effectStacksIncreased(this);
+
+		var deltaStacks = numStacks - numStacksBefore;
+
+		if (target != null && deltaStacks != 0) {
+			target.effectStacksIncreased(this);
+		}
+
 		getGameLog().effectStacksIncreased(this);
 	}
 
@@ -307,7 +325,10 @@ public abstract class EffectInstanceImpl extends Action implements EffectInstanc
 		} else {
 			effectListChanged();
 
-			owner.effectStacksDecreased(this);
+			if (target != null) {
+				target.effectStacksDecreased(this);
+			}
+
 			getGameLog().effectStacksDecreased(this);
 		}
 	}

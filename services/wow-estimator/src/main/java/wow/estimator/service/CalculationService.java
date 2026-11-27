@@ -12,13 +12,7 @@ import wow.estimator.model.*;
 public interface CalculationService {
 	double getTalentSpEquivalent(String talentName, Player player);
 
-	double getRotationDps(Player player, Rotation rotation, EffectList effectList, EffectList targetEffectList);
-
-	double getRotationDps(Player player, Rotation rotation, AccumulatedRotationStats rotationStats);
-
-	AccumulatedRotationStats getAccumulatedRotationStats(Player player, Rotation rotation);
-
-	AccumulatedRotationStats getAccumulatedRotationStats(Player player, Rotation rotation, EffectList effectList, EffectList targetEffectList);
+	double getRotationDps(Player player, Rotation rotation);
 
 	RotationStats getRotationStats(Player player, Rotation rotation);
 

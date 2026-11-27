@@ -2,20 +2,17 @@ package wow.estimator.model;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import wow.commons.model.attribute.Attribute;
-import wow.commons.model.attribute.Attributes;
-import wow.commons.model.effect.Effect;
-import wow.commons.model.effect.EffectId;
-import wow.commons.model.effect.impl.AttributeEffect;
-import wow.commons.model.spell.ActivatedAbility;
-import wow.commons.model.spell.SpellId;
+import wow.character.model.stats.CasterStatsView;
 import wow.estimator.WowEstimatorSpringTest;
+import wow.estimator.model.stats.EstimatedStatsView;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static wow.commons.model.attribute.AttributeId.POWER_PCT;
-import static wow.commons.model.pve.PhaseId.TBC_P5;
+import static wow.commons.model.attribute.AttributeId.STAMINA;
+import static wow.commons.model.attribute.PowerType.SPELL_DAMAGE;
+import static wow.commons.model.spell.component.ComponentCommand.DealDamageDirectly;
+import static wow.test.commons.AbilityNames.*;
 
 /**
  * User: POlszewski
@@ -23,130 +20,99 @@ import static wow.commons.model.pve.PhaseId.TBC_P5;
  */
 class EffectListTest extends WowEstimatorSpringTest {
 	@Test
-	void addEffectSingleStack() {
-		var effectList = new EffectList(player);
-		var effect = getEffect(28189); // Fel Armor
+	void adding_10_stacks_of_aura_of_the_crusader() {
+		var effect = getEffect(DARKMOON_CARD_CRUSADE_EFFECT_ID);
+		var powerBefore = casterStatsView.getPower();
 
-		effectList.addEffect(effect);
+		statsView.addEffectOverride(effect);
 
-		assertThat(effectList.getEffects()).isEqualTo(List.of(effect));
-		assertThat(effectList.getEffectCount()).isEqualTo(1);
-		assertThat(effectList.getStackCount(0)).isEqualTo(1);
-		assertThat(effectList.getEffect(0)).isSameAs(effect);
-		assertThat(effectList.getActivatedAbilities()).isEmpty();
+		var powerAfter = casterStatsView.getPower();
+
+		assertThat(powerAfter - powerBefore).isEqualTo(80);
 	}
 
 	@Test
-	void addEffectMultipleStacks() {
-		var effectList = new EffectList(player);
-		var effect = getEffect(39441); // Darkmoon Card: Crusade
+	void removing_10_stacks_of_aura_of_the_crusader() {
+		var effect = getEffect(DARKMOON_CARD_CRUSADE_EFFECT_ID);
+		var powerBefore = casterStatsView.getPower();
 
-		effectList.addEffect(effect, 10);
+		statsView.addEffectOverride(effect);
+		statsView.removeEffectOverride(effect);
 
-		assertThat(effectList.getEffects()).isEqualTo(List.of(effect));
-		assertThat(effectList.getEffectCount()).isEqualTo(1);
-		assertThat(effectList.getStackCount(0)).isEqualTo(10);
-		assertThat(effectList.getEffect(0)).isSameAs(effect);
-		assertThat(effectList.getActivatedAbilities()).isEmpty();
-	}
+		var powerAfter = casterStatsView.getPower();
 
-	@Test
-	void addEffectActivatedAbility() {
-		var effectList = new EffectList(player);
-		var activatedAbility = getActivatedAbility(132483); // The Skull of Gul'dan
-
-		effectList.addActivatedAbility(activatedAbility);
-
-		assertThat(effectList.getEffects()).isEmpty();
-		assertThat(effectList.getEffectCount()).isZero();
-		assertThat(effectList.getActivatedAbilities()).isEqualTo(List.of(activatedAbility));
-	}
-
-	@Test
-	void removeEffectSingleStack() {
-		var effectList = new EffectList(player);
-		var effect = getEffect(28189); // Fel Armor
-
-		effectList.addEffect(effect);
-		effectList.removeEffect(SpecialAbility.of(effect));
-
-		assertThat(effectList.getEffects()).isEmpty();
-		assertThat(effectList.getEffectCount()).isZero();
-	}
-
-	@Test
-	void removeEffectMultipleStacks() {
-		var effectList = new EffectList(player);
-		var effect = getEffect(39441); // Darkmoon Card: Crusade
-
-		effectList.addEffect(effect, 10);
-
-		effectList.removeEffect(SpecialAbility.of(effect));
-
-		assertThat(effectList.getEffects()).isEmpty();
-		assertThat(effectList.getEffectCount()).isZero();
+		assertThat(powerAfter - powerBefore).isZero();
 	}
 
 	@Test
 	void removeEffectNotOnTheListModifierOnly() {
-		var effectList = new EffectList(player);
-		var effect = new AttributeEffect(Attributes.of(
-				POWER_PCT, 1
-		));
+		var staminaBefore = statsView.getStamina();
 
-		effectList.removeEffect(SpecialAbility.of(effect));
+		statsView.addAttributeOverride(STAMINA, 123);
 
-		assertThat(effectList.getEffects()).hasSize(1);
-		assertThat(effectList.getStackCount(0)).isEqualTo(1);
+		var staminaAfter = statsView.getStamina();
 
-		var negativeEffect = effectList.getEffect(0);
+		assertThat(staminaAfter - staminaBefore).isEqualTo(123);
+	}
 
-		assertThat(negativeEffect.hasModifierComponentOnly()).isTrue();
-		assertThat(negativeEffect.getModifierAttributeList()).isEqualTo(List.of(
-				Attribute.of(POWER_PCT, -1)
+	@Test
+	void adding_activated_ability() {
+		var hexShrunkenHead = getActivatedAbility(HEX_SHRUNKEN_HEAD);
+		var skullOfGuldan = getActivatedAbility(THE_SKULL_OF_GULDAN);
+		var shiftingNaaruSilver = getActivatedAbility(SHIFTING_NAARU_SLIVER);
+
+		statsView.addActivatedAbilityOverride(hexShrunkenHead);
+
+		assertThat(statsView.getActivatedAbilities()).hasSameElementsAs(List.of(
+				skullOfGuldan,
+				hexShrunkenHead,
+				shiftingNaaruSilver
 		));
 	}
 
 	@Test
-	void removeEffectActivatedAbility() {
-		var effectList = new EffectList(player);
-		var activatedAbility = getActivatedAbility(132483); // The Skull of Gul'dan
+	void removing_activated_ability() {
+		var skullOfGuldan = getActivatedAbility(THE_SKULL_OF_GULDAN);
+		var shiftingNaaruSilver = getActivatedAbility(SHIFTING_NAARU_SLIVER);
 
-		effectList.addActivatedAbility(activatedAbility);
+		statsView.removeActivatedAbilityOverride(skullOfGuldan);
 
-		effectList.removeEffect(SpecialAbility.of(activatedAbility));
-
-		assertThat(effectList.getActivatedAbilities()).isEmpty();
+		assertThat(statsView.getActivatedAbilities()).isEqualTo(List.of(
+				shiftingNaaruSilver
+		));
 	}
 
 	@Test
-	void removeAll() {
-		var effectList = new EffectList(player);
-		var effect = getEffect(28189); // Fel Armor
-		var activatedAbility = getActivatedAbility(132483); // The Skull of Gul'dan
+	void adding_aura() {
+		var effect = getEffect(THICK_FELSTEEL_NECKLACE_EFFECT_ID);
 
-		effectList.addEffect(effect);
-		effectList.addActivatedAbility(activatedAbility);
+		var staminaBefore = statsView.getStamina();
 
-		effectList.removeAll();
+		statsView.addEffectOverride(effect);
 
-		assertThat(effectList.getEffects()).isEmpty();
-		assertThat(effectList.getActivatedAbilities()).isEmpty();
+		var staminaAfter = statsView.getStamina();
+
+		assertThat(staminaAfter - staminaBefore).isEqualTo(20);
 	}
 
 	Player player;
+	EstimatedStatsView statsView;
+	CasterStatsView casterStatsView;
 
 	@BeforeEach
 	void setup() {
 		player = getPlayer();
+		statsView = player.getStatsView();
+
+		var ability = player.getAbility(SHADOW_BOLT).orElseThrow();
+		var directCommand = (DealDamageDirectly) ability.getDirectCommands().getFirst();
+		var target = player.getTarget();
+
+		casterStatsView = statsView.forDirectSpellResolution(ability, target, SPELL_DAMAGE, directCommand);
+
 		equipGearSet(player);
 	}
 
-	private Effect getEffect(int effectId) {
-		return spellRepository.getEffect(EffectId.of(effectId), TBC_P5).orElseThrow();
-	}
-
-	private ActivatedAbility getActivatedAbility(int spellId) {
-		return (ActivatedAbility) spellRepository.getSpell(SpellId.of(spellId), TBC_P5).orElseThrow();
-	}
+	private static final int DARKMOON_CARD_CRUSADE_EFFECT_ID = 39441;
+	private static final int THICK_FELSTEEL_NECKLACE_EFFECT_ID = 124106;
 }

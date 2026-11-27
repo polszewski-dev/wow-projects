@@ -1,8 +1,8 @@
 package wow.character.service.impl.calc;
 
 import wow.character.model.character.Character;
-import wow.character.model.snapshot.AccumulatedCasterStats;
 import wow.character.model.snapshot.SpellCostSnapshot;
+import wow.character.model.stats.CasterStatsView;
 import wow.commons.model.spell.Ability;
 
 /**
@@ -10,33 +10,17 @@ import wow.commons.model.spell.Ability;
  * Date: 2026-10-25
  */
 public class CostCalculations extends Calculations {
-	private static AccumulatedCasterStats getAccumulatedCostStats(Character caster, Ability ability, Character target) {
-		var costStats = AccumulatedCasterStats.forSpellCost(caster, ability, target);
-
-		accumulateEffects(caster, costStats);
-		return costStats;
-	}
-
 	public static SpellCostSnapshot getSpellCostSnapshot(Character caster, Ability ability, Character target) {
 		if (ability.getCost() == null) {
 			return null;
 		}
 
-		var costStats = getAccumulatedCostStats(caster, ability, target);
-
-		return getSpellCostSnapshot(caster, ability, costStats);
-	}
-
-	public static SpellCostSnapshot getSpellCostSnapshot(Character caster, Ability ability, AccumulatedCasterStats costStats) {
-		if (ability.getCost() == null) {
-			return null;
-		}
-
-		var snapshot = new SpellCostSnapshot();
-
+		var costStats = caster.forSpell(ability, target);
 		var costUnreduced = getCost(caster, ability, costStats);
 		var cost = (int)(costUnreduced * (1 - costStats.getCostReductionPct() / 100));
 		var cooldown = getCooldown(ability, costStats);
+
+		var snapshot = new SpellCostSnapshot();
 
 		snapshot.setResourceType(ability.getCost().resourceType());
 		snapshot.setCost(cost);
@@ -46,7 +30,7 @@ public class CostCalculations extends Calculations {
 		return snapshot;
 	}
 
-	private static int getCost(Character caster, Ability ability, AccumulatedCasterStats costStats) {
+	private static int getCost(Character caster, Ability ability, CasterStatsView costStats) {
 		var cost = ability.getCost();
 		var result = (double) cost.amount();
 
@@ -71,7 +55,7 @@ public class CostCalculations extends Calculations {
 		);
 	}
 
-	private static double getCooldown(Ability ability, AccumulatedCasterStats costStats) {
+	private static double getCooldown(Ability ability, CasterStatsView costStats) {
 		var spellCooldown = ability.getCooldown().getSeconds();
 		var cooldown = costStats.getCooldown();
 		var cooldownPct = costStats.getCooldownPct();

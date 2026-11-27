@@ -1,8 +1,8 @@
 package wow.character.service.impl.calc;
 
 import wow.character.model.character.Character;
-import wow.character.model.snapshot.AccumulatedCasterStats;
 import wow.character.model.snapshot.SpellCastSnapshot;
+import wow.character.model.stats.CasterStatsView;
 import wow.commons.model.spell.Ability;
 
 import static java.lang.Math.max;
@@ -14,25 +14,14 @@ import static wow.commons.constant.SpellConstants.MIN_GCD;
  * Date: 2026-10-25
  */
 public class CastCalculations extends Calculations {
-	private static AccumulatedCasterStats getAccumulatedCastStats(Character caster, Ability ability, Character target) {
-		var castStats = AccumulatedCasterStats.forSpellCast(caster, ability, target);
-
-		accumulateEffects(caster, castStats);
-		return castStats;
-	}
-
 	public static SpellCastSnapshot getSpellCastSnapshot(Character caster, Ability ability, Character target) {
-		var castStats = getAccumulatedCastStats(caster, ability, target);
-
-		return getSpellCastSnapshot(caster, ability, castStats);
-	}
-
-	public static SpellCastSnapshot getSpellCastSnapshot(Character caster, Ability ability, AccumulatedCasterStats castStats) {
-		var snapshot = new SpellCastSnapshot();
+		var castStats = caster.forSpell(ability, target);
 
 		var hastePct = getHastePct(caster, castStats);
 		var castTime = getCastTime(ability, castStats, hastePct);
 		var gcd = getGcd(hastePct);
+
+		var snapshot = new SpellCastSnapshot();
 
 		snapshot.setHastePct(hastePct);
 		snapshot.setCastTime(castTime);
@@ -41,7 +30,7 @@ public class CastCalculations extends Calculations {
 		return snapshot;
 	}
 
-	private static double getCastTime(Ability ability, AccumulatedCasterStats castStats, double hastePct) {
+	private static double getCastTime(Ability ability, CasterStatsView castStats, double hastePct) {
 		var modifiedCastTime = addAndMultiplyByPct(
 				ability.getCastTime().getSeconds(),
 				castStats.getCastTime(),
@@ -62,7 +51,7 @@ public class CastCalculations extends Calculations {
 		return baseCastTime / (1 + hastePct / 100);
 	}
 
-	static double getHastePct(Character caster, AccumulatedCasterStats durationStats) {
+	static double getHastePct(Character caster, CasterStatsView durationStats) {
 		return getHastePct(caster, durationStats.getHastePct(), durationStats.getHasteRating());
 	}
 

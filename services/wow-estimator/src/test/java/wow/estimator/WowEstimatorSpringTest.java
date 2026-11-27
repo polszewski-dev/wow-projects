@@ -10,10 +10,13 @@ import wow.character.service.CharacterService;
 import wow.commons.model.character.CharacterClassId;
 import wow.commons.model.character.CreatureType;
 import wow.commons.model.character.RaceId;
+import wow.commons.model.effect.Effect;
+import wow.commons.model.effect.EffectId;
 import wow.commons.model.item.Enchant;
 import wow.commons.model.item.Gem;
 import wow.commons.model.item.GemId;
 import wow.commons.model.pve.PhaseId;
+import wow.commons.model.spell.ActivatedAbility;
 import wow.commons.repository.item.EnchantRepository;
 import wow.commons.repository.item.GemRepository;
 import wow.commons.repository.item.ItemRepository;
@@ -63,12 +66,12 @@ public abstract class WowEstimatorSpringTest {
 	}
 
 	protected Gem getGem(String name) {
+		if (name.equals("Runed Crimson Spinel")) {
+			return gemRepository.getGem(GemId.of(32196), PHASE).orElseThrow();
+		}
 		return gemRepository.getGem(name, PHASE).orElseThrow();
 	}
 
-	protected Gem getGem(int gemId) {
-		return gemRepository.getGem(GemId.of(gemId), PHASE).orElseThrow();
-	}
 
 	protected Enchant getEnchant(String name) {
 		return enchantRepository.getEnchant(name, PHASE).orElseThrow();
@@ -111,6 +114,14 @@ public abstract class WowEstimatorSpringTest {
 				phase,
 				NonPlayerImpl::new
 		);
+	}
+
+	protected Effect getEffect(int effectId) {
+		return spellRepository.getEffect(EffectId.of(effectId), TBC_P5).orElseThrow();
+	}
+
+	protected ActivatedAbility getActivatedAbility(String name) {
+		return (ActivatedAbility) spellRepository.getAbility(name, 0, TBC_P5).orElseThrow();
 	}
 
 	protected static final CharacterClassId CHARACTER_CLASS = WARLOCK;

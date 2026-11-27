@@ -1,7 +1,5 @@
 package wow.character.model.character;
 
-import wow.character.model.effect.EffectCollection;
-import wow.character.model.effect.EffectCollector;
 import wow.commons.model.buff.Buff;
 import wow.commons.model.buff.BuffId;
 
@@ -9,16 +7,11 @@ import wow.commons.model.buff.BuffId;
  * User: POlszewski
  * Date: 2022-12-20
  */
-public class Buffs extends Options<Buff, BuffId> implements EffectCollection {
+public class Buffs extends Options<Buff, BuffId> {
 	private final Character owner;
 
 	public Buffs(Character owner) {
 		this.owner = owner;
-	}
-
-	@Override
-	public void collectEffects(EffectCollector collector) {
-		forEach(buff -> collector.addEffect(buff.getEffect()));
 	}
 
 	@Override

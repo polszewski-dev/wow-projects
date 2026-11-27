@@ -135,7 +135,7 @@ class AttributesDiffFinderTest extends WowEstimatorSpringTest {
 		player.resetEquipment();
 
 		metaGem = getGem("Chaotic Skyfire Diamond");
-		redGem = getGem(32196);
+		redGem = getGem("Runed Crimson Spinel");
 		orangeGem = getGem("Reckless Pyrestone");
 		violetGem = getGem("Glowing Shadowsong Amethyst");
 	}

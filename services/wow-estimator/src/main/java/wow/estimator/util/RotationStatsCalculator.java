@@ -22,7 +22,7 @@ public class RotationStatsCalculator extends RotationDpsCalculator {
 	}
 
 	@Override
-	protected void onRotationSpell(Ability ability, double numCasts, double damage, Snapshot snapshot) {
+	protected void onRotationSpell(Ability ability, double numCasts, double damage) {
 		statList.add(new RotationSpellStats(ability, numCasts, damage));
 	}
 

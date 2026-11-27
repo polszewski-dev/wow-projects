@@ -1,7 +1,5 @@
 package wow.estimator.model;
 
-import wow.character.model.effect.EffectCollection;
-import wow.character.model.effect.EffectCollector;
 import wow.commons.model.spell.SpellSchool;
 
 import java.util.ArrayList;
@@ -13,19 +11,12 @@ import java.util.function.Predicate;
  * User: POlszewski
  * Date: 2026-03-24
  */
-public class EffectInstances implements EffectCollection {
+public class EffectInstances {
 	private final Unit owner;
 	private final List<EffectInstance> list = new ArrayList<>();
 
 	public EffectInstances(Unit owner) {
 		this.owner = owner;
-	}
-
-	@Override
-	public void collectEffects(EffectCollector collector) {
-		for (var effectInstance : list) {
-			collector.addEffect(effectInstance.effect(), effectInstance.numStacks());
-		}
 	}
 
 	public void add(EffectInstance effectInstance) {

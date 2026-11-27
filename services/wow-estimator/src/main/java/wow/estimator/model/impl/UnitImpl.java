@@ -17,6 +17,7 @@ import wow.commons.model.talent.Talent;
 import wow.estimator.model.EffectInstance;
 import wow.estimator.model.EffectInstances;
 import wow.estimator.model.Unit;
+import wow.estimator.model.stats.EstimatedStatsViewImpl;
 
 import java.util.List;
 
@@ -27,6 +28,7 @@ import java.util.List;
 @Getter
 public abstract class UnitImpl extends CharacterImpl implements Unit {
 	private final EffectInstances effectInstances;
+	private final EstimatedStatsViewImpl statsView;
 
 	@Setter
 	private Percent healthPct = Percent._100;
@@ -45,6 +47,7 @@ public abstract class UnitImpl extends CharacterImpl implements Unit {
 	) {
 		super(name, phase, characterClass, level, creatureType, race, side, baseStatInfo, combatRatingInfo, availableTalents);
 		this.effectInstances = new EffectInstances(this);
+		this.statsView = new EstimatedStatsViewImpl(this);
 	}
 
 	protected UnitImpl(
@@ -62,6 +65,7 @@ public abstract class UnitImpl extends CharacterImpl implements Unit {
 	) {
 		super(name, phase, characterClass, level, creatureType, race, side, baseStatInfo, combatRatingInfo, availableTalents, spellbook);
 		this.effectInstances = new EffectInstances(this);
+		this.statsView = new EstimatedStatsViewImpl(this);
 	}
 
 	@Override
@@ -87,11 +91,11 @@ public abstract class UnitImpl extends CharacterImpl implements Unit {
 
 	@Override
 	public void effectApplied(EffectInstance effectInstance) {
-		//todo
+		statsView.effectApplied(effectInstance);
 	}
 
 	@Override
 	public void effectRemoved(EffectInstance effectInstance) {
-		//todo
+		statsView.effectRemoved(effectInstance);
 	}
 }

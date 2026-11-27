@@ -5,6 +5,7 @@ import lombok.Setter;
 import wow.character.model.snapshot.*;
 import wow.commons.model.spell.Ability;
 import wow.commons.model.spell.ResourceType;
+import wow.estimator.model.stats.EstimatedStatsView;
 
 import static java.lang.Math.max;
 
@@ -15,7 +16,9 @@ import static java.lang.Math.max;
 @Getter
 @Setter
 public class Snapshot {
-	private Ability ability;
+	private final Player player;
+	private final Ability ability;
+	private final Unit target;
 
 	private BaseStatsSnapshot base;
 	private SpellCastSnapshot cast;
@@ -24,6 +27,12 @@ public class Snapshot {
 	private DirectSpellComponentSnapshot direct;
 	private PeriodicSpellComponentSnapshot periodic;
 	private EffectDurationSnapshot effectDuration;
+
+	public Snapshot(Player player, Ability ability) {
+		this.player = player;
+		this.ability = ability;
+		this.target = player.getTarget();
+	}
 
 	public boolean isInstantCast() {
 		return cast.isInstantCast();
@@ -123,5 +132,9 @@ public class Snapshot {
 
 	public double getCritCoeff() {
 		return direct != null ? direct.getCritCoeff() : 0;
+	}
+
+	public EstimatedStatsView getStatsView() {
+		return player.getStatsView();
 	}
 }

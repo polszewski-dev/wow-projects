@@ -30,7 +30,7 @@ public class RotationDpsCalculator {
 
 	public void calculate() {
 		setFiller();
-		for (Ability ability : rotation.getCooldowns()) {
+		for (var ability : rotation.getCooldowns()) {
 			addSpell(ability);
 		}
 		addFillerDamage();
@@ -48,17 +48,17 @@ public class RotationDpsCalculator {
 	}
 
 	private void addSpell(Ability ability) {
-		Snapshot snapshot = getSnapshot(ability);
-		double damage = snapshot.getTotalDamage();
-		double effectiveCastTime = snapshot.getEffectiveCastTime();
-		double dps = damage / effectiveCastTime;
+		var snapshot = getSnapshot(ability);
+		var damage = snapshot.getTotalDamage();
+		var effectiveCastTime = snapshot.getEffectiveCastTime();
+		var dps = damage / effectiveCastTime;
 
 		if (dps <= fillerDps) {
 			return;
 		}
 
-		double effectiveCooldown = snapshot.getEffectiveCooldown();
-		double numCasts = FIGHT_DURATION / effectiveCooldown;
+		var effectiveCooldown = snapshot.getEffectiveCooldown();
+		var numCasts = FIGHT_DURATION / effectiveCooldown;
 
 		totalDamage += numCasts * damage;
 		timeLeft -= numCasts * effectiveCastTime;
@@ -67,22 +67,22 @@ public class RotationDpsCalculator {
 			throw new IllegalArgumentException();
 		}
 
-		onRotationSpell(ability, numCasts, damage, snapshot);
+		onRotationSpell(ability, numCasts, damage);
 	}
 
 	private void addFillerDamage() {
-		double numCasts = timeLeft / fillerEffectiveCastTime;
+		var numCasts = timeLeft / fillerEffectiveCastTime;
 
 		totalDamage += numCasts * fillerDamage;
 
-		onRotationSpell(rotation.getFiller(), numCasts, fillerDamage, fillerSnapshot);
+		onRotationSpell(rotation.getFiller(), numCasts, fillerDamage);
 	}
 
 	private Snapshot getSnapshot(Ability ability) {
 		return snapshotFunction.apply(ability);
 	}
 
-	protected void onRotationSpell(Ability ability, double numCasts, double damage, Snapshot snapshot) {
+	protected void onRotationSpell(Ability ability, double numCasts, double damage) {
 		// to be overriden
 	}
 }

@@ -1,12 +1,9 @@
 package wow.character.service.impl.calc;
 
 import wow.character.model.character.Character;
-import wow.character.model.snapshot.AccumulatedCasterStats;
 import wow.commons.model.spell.Ability;
 import wow.commons.model.spell.Spell;
 
-import static wow.character.service.impl.calc.ComponentCalculations.getAccumulatedTargetStats;
-import static wow.commons.model.attribute.AttributeId.COPY_PCT;
 import static wow.commons.model.attribute.PowerType.HEALING;
 import static wow.commons.model.attribute.PowerType.SPELL_DAMAGE;
 
@@ -16,8 +13,8 @@ import static wow.commons.model.attribute.PowerType.SPELL_DAMAGE;
  */
 public class CopyCalculations extends Calculations {
 	public static double getCopiedAmountAsDamage(Character caster, Spell spell, Character target, int amount, double ratioPct) {
-		var copyIncreasePct = getCopiedAmountIncreasePct(caster, spell);
-		var targetStats = getAccumulatedTargetStats(spell, target, SPELL_DAMAGE);
+		var copyIncreasePct = getCopiedAmountIncreasePct(caster, spell, target);
+		var targetStats = target.forSpellTarget(spell, SPELL_DAMAGE);
 		var damageTaken = targetStats.getAmountTaken();
 		var damageTakenPct = targetStats.getAmountTakenPct();
 
@@ -25,8 +22,8 @@ public class CopyCalculations extends Calculations {
 	}
 
 	public static double getCopiedAmountAsHeal(Character caster, Spell spell, Character target, int amount, double ratioPct) {
-		var copyIncreasePct = getCopiedAmountIncreasePct(caster, spell);
-		var targetStats = getAccumulatedTargetStats(spell, target, HEALING);
+		var copyIncreasePct = getCopiedAmountIncreasePct(caster, spell, target);
+		var targetStats = target.forSpellTarget(spell, HEALING);
 		var healingTaken = targetStats.getAmountTaken();
 		var healingTakenPct = targetStats.getAmountTakenPct();
 
@@ -34,20 +31,18 @@ public class CopyCalculations extends Calculations {
 	}
 
 	public static double getCopiedAmountAsManaGain(Character caster, Spell spell, int amount, double ratioPct) {
-		var copyIncreasePct = getCopiedAmountIncreasePct(caster, spell);
+		var copyIncreasePct = getCopiedAmountIncreasePct(caster, spell, null);
 
 		return multiplyByRatio(amount, ratioPct + copyIncreasePct, 0);
 	}
 
-	private static double getCopiedAmountIncreasePct(Character caster, Spell spell) {
+	private static double getCopiedAmountIncreasePct(Character caster, Spell spell, Character target) {
 		if (!(spell instanceof Ability ability)) {
 			return 0;
 		}
 
-		var accumulatedCopyPct = AccumulatedCasterStats.forSpellSingleStat(COPY_PCT, caster, ability, null);
+		var copyStats = caster.forSpellStats(ability, target);
 
-		accumulateEffects(caster, accumulatedCopyPct);
-
-		return accumulatedCopyPct.getCopyPct();
+		return copyStats.getCopyPct();
 	}
 }

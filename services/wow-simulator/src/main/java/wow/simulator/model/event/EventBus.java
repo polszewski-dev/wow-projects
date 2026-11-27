@@ -1,6 +1,5 @@
 package wow.simulator.model.event;
 
-import wow.character.util.AbstractEffectCollector;
 import wow.commons.model.effect.Effect;
 import wow.commons.model.effect.component.EventType;
 import wow.commons.model.spell.Ability;
@@ -349,51 +348,42 @@ public class EventBus {
 		return new EventExecutor(owner, effect.getTarget(), effect.getSourceSpell(), parentContext, eventEntries);
 	}
 
-	public List<EventAndEffect> getEvents(EventType eventType, EffectInstance effect) {
-		var collector = new EventCollector(eventType);
+	private List<EventAndEffect> getEvents(EventType eventType, EffectInstance effect) {
+		if (effect.hasAugmentedAbilities()) {
+			return List.of();
+		}
 
-		collector.addEffect(effect);
+		var result = new ArrayList<EventAndEffect>();
 
-		return collector.list;
+		addEvents(eventType, effect, result);
+
+		return result;
 	}
 
-	public List<EventAndEffect> getEvents(EventType eventType) {
-		var collector = new EventCollector(eventType);
+	private List<EventAndEffect> getEvents(EventType eventType) {
+		var result = new ArrayList<EventAndEffect>();
 
-		collector.solveAll();
+		for (var effect : owner.getStatsView().getEventEffects()) {
+			addEvents(eventType, effect, result);
+		}
 
-		return collector.list;
+		return result;
 	}
 
-	private class EventCollector extends AbstractEffectCollector.OnlyEffects {
-		final EventType eventType;
-		final List<EventAndEffect> list = new ArrayList<>();
+	private void addEvents(EventType eventType, Effect effect, ArrayList<EventAndEffect> result) {
+		var events = effect.getEvents();
 
-		EventCollector(EventType eventType) {
-			super(owner);
-			this.eventType = eventType;
-		}
-
-		@Override
-		public void addEffect(Effect effect, int stackCount) {
-			if (effect.hasAugmentedAbilities()) {
-				return;
-			}
-
-			var events = effect.getEvents();
-
-			for (var event : events) {
-				if (event.types().contains(eventType)) {
-					list.add(new EventAndEffect(event, effect, getEffectOwner(effect)));
-				}
+		for (var event : events) {
+			if (event.types().contains(eventType)) {
+				result.add(new EventAndEffect(event, effect, getEffectOwner(effect)));
 			}
 		}
+	}
 
-		private Unit getEffectOwner(Effect effect) {
-			if (effect instanceof EffectInstance effectInstance) {
-				return effectInstance.getOwner();
-			}
-			return owner;
+	private Unit getEffectOwner(Effect effect) {
+		if (effect instanceof EffectInstance effectInstance) {
+			return effectInstance.getOwner();
 		}
+		return owner;
 	}
 }

@@ -10,11 +10,13 @@ import wow.commons.model.config.Described;
 import wow.commons.model.effect.Effect;
 import wow.commons.model.spell.ActivatedAbility;
 import wow.estimator.model.AttributesDiff;
-import wow.estimator.model.EffectList;
 import wow.estimator.model.Player;
 import wow.estimator.model.SpecialAbility;
+import wow.estimator.model.stats.EstimatedStatsView;
 
 import java.util.*;
+
+import static java.util.Comparator.comparing;
 
 /**
  * User: POlszewski
@@ -22,8 +24,8 @@ import java.util.*;
  */
 public class AttributesDiffFinder {
 	private final Player player;
-	private final EffectList reference;
-	private final EffectList equipped;
+	private final EstimatedStatsView reference;
+	private final EstimatedStatsView equipped;
 
 	private final Map<String, AttributeValueAccumulator> accumulators = new HashMap<>();
 
@@ -37,14 +39,8 @@ public class AttributesDiffFinder {
 		var equippedCharacter = referencePlayer.copy();
 		equippedCharacter.getEquipment().equip(slotGroup, itemOption.toArray(EquippableItem[]::new));
 
-		this.reference = new EffectList(referencePlayer);
-		this.equipped = new EffectList(equippedCharacter);
-
-		referencePlayer.getEquipment().collectEffects(reference);
-		equippedCharacter.getEquipment().collectEffects(equipped);
-
-		reference.collectRest();
-		equipped.collectRest();
+		this.reference = referencePlayer.getStatsView();
+		this.equipped = equippedCharacter.getStatsView();
 	}
 
 	public AttributesDiff getDiff() {
@@ -61,8 +57,8 @@ public class AttributesDiffFinder {
 	}
 
 	private void modifierDiff() {
-		var equippedAttributes = getModifierAttributes(equipped);
-		var referenceAttributes = getModifierAttributes(reference);
+		var equippedAttributes = equipped.attributeList();
+		var referenceAttributes = reference.attributeList();
 
 		for (var attribute : equippedAttributes) {
 			getAccumulator(attribute).add(attribute, player);
@@ -80,17 +76,9 @@ public class AttributesDiffFinder {
 		}
 	}
 
-	private List<Attribute> getModifierAttributes(EffectList list) {
-		return list.getEffects().stream()
-				.filter(Effect::hasModifierComponentOnly)
-				.map(Effect::getModifierAttributeList)
-				.flatMap(Collection::stream)
-				.toList();
-	}
-
 	private void effectDiff() {
-		var addedEffects = getEfectDiff(equipped, reference);
-		var removedEffects = getEfectDiff(reference, equipped);
+		var addedEffects = getEffectDiff(equipped, reference);
+		var removedEffects = getEffectDiff(reference, equipped);
 
 		addedEffects.stream()
 				.map(SpecialAbility::of)
@@ -111,16 +99,14 @@ public class AttributesDiffFinder {
 				forEach(removedAbilities::add);
 	}
 
-	private Set<Effect> getEfectDiff(EffectList list1, EffectList list2) {
-		var set = new HashSet<Effect>();
+	private Set<Effect> getEffectDiff(EstimatedStatsView list1, EstimatedStatsView list2) {
+		var set = new HashSet<>(list1.getNonModifierEffects());
 
-		list1.getEffects().stream().filter(x -> !x.hasModifierComponentOnly()).forEach(set::add);
-		list2.getEffects().stream().filter(x -> !x.hasModifierComponentOnly()).forEach(set::remove);
-
+		set.removeAll(list2.getNonModifierEffects());
 		return set;
 	}
 
-	private Set<ActivatedAbility> getActivatedAbilityDiff(EffectList list1, EffectList list2) {
+	private Set<ActivatedAbility> getActivatedAbilityDiff(EstimatedStatsView list1, EstimatedStatsView list2) {
 		var set = new HashSet<>(list1.getActivatedAbilities());
 
 		for (var activatedAbility : list2.getActivatedAbilities()) {
@@ -159,11 +145,8 @@ public class AttributesDiffFinder {
 	}
 
 	private void sortResults() {
-		attributes.sort(Comparator
-								.comparing(Attribute::id)
-								.thenComparing(x -> x.condition().toString())
-		);
-		addedAbilities.sort(Comparator.comparing(Described::getTooltip));
-		removedAbilities.sort(Comparator.comparing(Described::getTooltip));
+		attributes.sort(comparing(Attribute::id).thenComparing(x -> x.condition().toString()));
+		addedAbilities.sort(comparing(Described::getTooltip));
+		removedAbilities.sort(comparing(Described::getTooltip));
 	}
 }

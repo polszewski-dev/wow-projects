@@ -1,6 +1,7 @@
 package wow.estimator.model;
 
 import wow.character.model.character.Character;
+import wow.estimator.model.stats.EstimatedStatsView;
 
 /**
  * User: POlszewski
@@ -8,6 +9,9 @@ import wow.character.model.character.Character;
  */
 public interface Unit extends Character {
 	EffectInstances getEffectInstances();
+
+	@Override
+	EstimatedStatsView getStatsView();
 
 	@Override
 	Unit getTarget();

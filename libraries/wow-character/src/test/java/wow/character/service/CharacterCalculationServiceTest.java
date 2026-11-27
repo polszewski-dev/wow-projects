@@ -2,39 +2,23 @@ package wow.character.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import wow.character.WowCharacterSpringTest;
 import wow.character.model.character.Character;
-import wow.character.model.character.PetCharacter;
 import wow.character.model.character.PlayerCharacter;
-import wow.character.model.character.impl.PetCharacterImpl;
-import wow.character.model.snapshot.AccumulatedCasterStats;
-import wow.character.model.snapshot.AccumulatedOwnerStats;
-import wow.character.model.snapshot.AccumulatedStats;
-import wow.character.model.snapshot.AccumulatedTargetStats;
 import wow.commons.model.Duration;
-import wow.commons.model.Percent;
-import wow.commons.model.attribute.Attribute;
-import wow.commons.model.attribute.AttributeCondition;
-import wow.commons.model.attribute.AttributeId;
-import wow.commons.model.character.PetType;
 import wow.commons.model.spell.ResourceType;
 import wow.commons.model.spell.SpellSchool;
 
-import java.util.List;
 import java.util.Map;
-import java.util.function.ToDoubleBiFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static wow.character.model.snapshot.AttributePredicates.OWNER_OR_AURAS;
-import static wow.commons.model.attribute.PowerType.SPELL_DAMAGE;
 import static wow.commons.model.character.CharacterClassId.PRIEST;
 import static wow.commons.model.character.RaceId.UNDEAD;
 import static wow.commons.model.profession.ProfessionId.TAILORING;
 import static wow.commons.model.profession.ProfessionSpecializationId.SPELLFIRE_TAILORING;
-import static wow.commons.model.spell.component.ComponentCommand.*;
+import static wow.commons.model.spell.component.ComponentCommand.DealDamageDirectly;
+import static wow.commons.model.spell.component.ComponentCommand.DealDamagePeriodically;
 import static wow.test.commons.AbilityNames.*;
 import static wow.test.commons.TalentNames.IMPROVED_LIFE_TAP;
 import static wow.test.commons.TestConstants.PRECISION;
@@ -46,251 +30,6 @@ import static wow.test.commons.TestConstants.PRECISION;
 class CharacterCalculationServiceTest extends WowCharacterSpringTest {
 	@Autowired
 	CharacterCalculationService characterCalculationService;
-
-	@ParameterizedTest
-	@CsvSource({
-			"Strength",
-			"Strength%",
-			"Agility",
-			"Agility%",
-			"Stamina",
-			"Stamina%",
-			"Intellect",
-			"Intellect%",
-			"Spirit",
-			"Spirit%",
-			"BaseStats%",
-			"MaxHealth",
-			"MaxHealth%",
-			"MaxMana",
-			"MaxMana%",
-	})
-	void newAccumulatedBaseStats(String idStr) {
-		var stats = AccumulatedOwnerStats.forBaseStats(player);
-
-		assertAccumulatedValue(idStr, 10, 10, null, stats, this::getValue);
-	}
-
-	@ParameterizedTest
-	@CsvSource({
-			"Haste%,      Spell",
-			"HasteRating, Spell",
-			"CastTime,    Shadow Bolt",
-			"CastTime%,   HasCastTimeUnder10Sec",
-			"CastTime%,   Shadow Bolt"
-	})
-	void newAccumulatedCastStats(String idStr, String conditionStr) {
-		var ability = player.getAbility(SHADOW_BOLT).orElseThrow();
-		var stats = AccumulatedCasterStats.forSpellCast(player, ability, target);
-
-		player.setHealthPct(Percent.of(30));
-
-		assertAccumulatedValue(idStr, 10, 10, conditionStr, stats, this::getValue);
-	}
-
-	@ParameterizedTest
-	@CsvSource({
-			"Haste%, Physical",
-	})
-	void newAccumulatedCastStatsNotMatchingCondition(String idStr, String conditionStr) {
-		var ability = player.getAbility(SHADOW_BOLT).orElseThrow();
-		var stats = AccumulatedCasterStats.forSpellCast(player, ability, target);
-
-		assertAccumulatedValue(idStr, 10, 0, conditionStr, stats, this::getValue);
-	}
-
-	@ParameterizedTest
-	@CsvSource({
-			"ManaCost,       Curse of Doom",
-			"ManaCost,       Curses",
-			"ManaCost,       Affliction",
-			"ManaCost,       IsInstantCast",
-			"ManaCost,       Shadow",
-			"ManaCost%,      Curse of Doom",
-			"ManaCost%,      Curses",
-			"ManaCost%,      Affliction",
-			"ManaCost%,      IsInstantCast",
-			"ManaCost%,      Shadow",
-			"CostReduction%, Curse of Doom",
-			"Power,          Spell",
-			"Cooldown,       Curse of Doom",
-			"Cooldown%,      Curse of Doom",
-	})
-	void newAccumulatedCostStats(String idStr, String conditionStr) {
-		var ability = player.getAbility(CURSE_OF_DOOM).orElseThrow();
-		var stats = AccumulatedCasterStats.forSpellCost(player, ability, target);
-
-		assertAccumulatedValue(idStr, 10, 10, conditionStr, stats, this::getValue);
-	}
-
-	@ParameterizedTest
-	@CsvSource({
-			"CritTaken%,      SpellDamage",
-			"DamageTaken,     Shadow",
-			"DamageTaken,     Spell",
-			"DamageTaken,     SpellDamage",
-			"DamageTaken%,    Shadow",
-			"DamageTaken%,    Spell",
-			"DamageTaken%,    SpellDamage",
-			"PowerTaken,      SpellDamage",
-	})
-	void newAccumulatedTargetStats(String idStr, String conditionStr) {
-		var ability = player.getAbility(CURSE_OF_DOOM).orElseThrow();
-		var stats = AccumulatedTargetStats.forSpellTarget(target, ability, SPELL_DAMAGE);
-
-		assertAccumulatedValue(idStr, 10, 10, conditionStr, stats, this::getValue);
-	}
-
-	@Test
-	void newAccumulatedTargetStatsTargetHasPet() {
-		var playerTarget = player;
-
-		playerTarget.setActivePet(getPet(PetType.VOIDWALKER));
-
-		var idStr = "DamageTaken%";
-		var conditionStr = "Spell & Voidwalker";
-		var ability = player.getAbility(CURSE_OF_DOOM).orElseThrow();
-		var stats = AccumulatedTargetStats.forSpellTarget(playerTarget, ability, SPELL_DAMAGE);
-
-		assertAccumulatedValue(idStr, 10, 10, conditionStr, stats, this::getValue);
-	}
-
-	@ParameterizedTest
-	@CsvSource({
-			"Hit%,      Affliction",
-			"Hit%,      Curse of Doom",
-			"Hit%,      Curses",
-			"Hit%,      Shadow",
-			"Hit%,      Spell",
-			"HitRating, Spell",
-	})
-	void newAccumulatedHitStats(String idStr, String conditionStr) {
-		var ability = player.getAbility(CURSE_OF_DOOM).orElseThrow();
-		var stats = AccumulatedCasterStats.forSpellHit(player, ability, target);
-
-		assertAccumulatedValue(idStr, 10, 10, conditionStr, stats, this::getValue);
-	}
-
-	@ParameterizedTest
-	@CsvSource({
-			"Duration,    Curse of Doom",
-			"Duration,    Curses",
-			"Duration%,   Curse of Doom",
-			"Duration%,   Curses",
-			"Haste%,      Spell",
-			"HasteRating, Spell"
-	})
-	void newAccumulatedDurationStats(String idStr, String conditionStr) {
-		var ability = player.getAbility(CURSE_OF_DOOM).orElseThrow();
-		var command = ability.getApplyEffectCommands().getFirst();
-		var stats = AccumulatedCasterStats.forSpellEffectDuration(player, ability, target, command);
-
-		assertAccumulatedValue(idStr, 10, 10, conditionStr, stats, this::getValue);
-	}
-
-	@ParameterizedTest
-	@CsvSource({
-			"ReceivedEffectDuration,  EffectName(Curse of Doom)",
-	})
-	void newAccumulatedReceivedEffectStats(String idStr, String conditionStr) {
-		var ability = player.getAbility(CURSE_OF_DOOM).orElseThrow();
-		var command = ability.getApplyEffectCommands().getFirst();
-		var stats = AccumulatedTargetStats.forSpellEffectTarget(target, ability, command);
-
-		assertAccumulatedValue(idStr, 10, 10, conditionStr, stats, this::getValue);
-	}
-
-	@ParameterizedTest
-	@CsvSource({
-			"Damage,                Shadow Bolt",
-			"Damage,                Direct",
-			"Damage,                SpellDamage",
-			"Damage,                Undead",
-			"Damage%,               Shadow Bolt",
-			"Damage%,               Direct",
-			"Damage%,               Succubus",
-			"Damage%,               Shadow",
-			"Damage%,               SpellDamage",
-			"Damage%,               Undead",
-			"Effect%,               Shadow Bolt",
-			"Power,                 Spell",
-			"Power,                 SpellDamage",
-			"Power,                 SpellDamage & Shadow",
-			"Power,                 SpellDamage & Undead",
-			"Power%,                SpellDamage",
-			"PowerCoeff%,           Shadow Bolt",
-			"Crit%,                 Shadow Bolt",
-			"Crit%,                 Destruction",
-			"Crit%,                 Shadow",
-			"Crit%,                 Spell",
-			"Crit%,                 SpellDamage",
-			"CritEffectMultiplier%, Destruction",
-			"CritRating,            Spell",
-			"CritRating,            SpellDamage",
-			"CritEffect%,",
-			"CritCoeff%,",
-	})
-	void newAccumulatedDirectComponentStats(String idStr, String conditionStr) {
-		player.setActivePet(getPet(PetType.SUCCUBUS));
-
-		var ability = player.getAbility(SHADOW_BOLT).orElseThrow();
-		var directCommand = (ChangeHealthDirectly) ability.getDirectCommands().getFirst();
-		var stats = AccumulatedCasterStats.forDirectSpellResolution(player, ability, target, SPELL_DAMAGE, directCommand);
-
-		assertAccumulatedValue(idStr, 10, 10, conditionStr, stats, this::getValue);
-	}
-
-	@ParameterizedTest
-	@CsvSource({
-			"Damage,                Curse of Doom",
-			"Damage,                Curses",
-			"Damage,                SpellDamage",
-			"Damage,                Undead",
-			"Damage%,               Curse of Doom",
-			"Damage%,               Succubus",
-			"Damage%,               Shadow",
-			"Damage%,               SpellDamage",
-			"Damage%,               Undead",
-			"Effect%,               Curse of Doom",
-			"Effect%,               Curses",
-			"Power,                 Spell",
-			"Power,                 SpellDamage",
-			"Power,                 SpellDamage & Shadow",
-			"Power,                 SpellDamage & Undead",
-			"Power%,                SpellDamage",
-			"PowerCoeff%,           Curse of Doom",
-			"Crit%,                 Curse of Doom",
-			"Crit%,                 Affliction",
-			"Crit%,                 Shadow",
-			"Crit%,                 Spell",
-			"Crit%,                 SpellDamage",
-			"CritEffectMultiplier%, Affliction",
-			"CritRating,            Spell",
-			"CritRating,            SpellDamage",
-	})
-	void newAccumulatedPeriodicComponentStats(String idStr, String conditionStr) {
-		player.setActivePet(getPet(PetType.SUCCUBUS));
-
-		var ability = player.getAbility(CURSE_OF_DOOM).orElseThrow();
-		var periodicCommand = ability.getApplyEffectCommands().getFirst().effect().getPeriodicComponent().commands().getFirst();
-		var stats = AccumulatedCasterStats.forPeriodicSpellResolution(player, ability, target, SPELL_DAMAGE, periodicCommand);
-
-		assertAccumulatedValue(idStr, 10, 10, conditionStr, stats, this::getValue);
-	}
-
-	private <T extends AccumulatedStats> void assertAccumulatedValue(String idStr, int value, int expectedValue, String condStr, T stats, ToDoubleBiFunction<T, AttributeId> valueAccessor) {
-		var id = AttributeId.parse(idStr);
-		var condition = AttributeCondition.parse(condStr);
-		var attribute = Attribute.of(id, value, condition);
-
-		var initialValue = valueAccessor.applyAsDouble(stats, id);
-
-		stats.accumulateAttributes(List.of(attribute), 1, OWNER_OR_AURAS);
-
-		var actualValue = valueAccessor.applyAsDouble(stats, id);
-
-		assertThat(actualValue - initialValue).isEqualTo(expectedValue);
-	}
 
 	@Test
 	void getBaseStatsSnapshot() {
@@ -313,7 +52,7 @@ class CharacterCalculationServiceTest extends WowCharacterSpringTest {
 		player.resetEquipment();
 
 		var ability = player.getAbility(SHADOW_BOLT).orElseThrow();
-		var snapshot = characterCalculationService.getSpellCastSnapshot(player, ability, (Character) null);
+		var snapshot = characterCalculationService.getSpellCastSnapshot(player, ability, null);
 
 		assertThat(snapshot.getHastePct()).isZero();
 		assertThat(snapshot.getCastTime()).isEqualTo(2.5);
@@ -326,7 +65,7 @@ class CharacterCalculationServiceTest extends WowCharacterSpringTest {
 		player.resetEquipment();
 
 		var ability = player.getAbility(SHADOW_BOLT).orElseThrow();
-		var snapshot = characterCalculationService.getSpellCostSnapshot(player, ability, (Character) null);
+		var snapshot = characterCalculationService.getSpellCostSnapshot(player, ability, null);
 
 		assertThat(snapshot.getResourceType()).isEqualTo(ResourceType.MANA);
 		assertThat(snapshot.getCost()).isEqualTo(399);
@@ -343,7 +82,7 @@ class CharacterCalculationServiceTest extends WowCharacterSpringTest {
 		assertThat(player.hasTalent(IMPROVED_LIFE_TAP)).isTrue();
 
 		var ability = player.getAbility(LIFE_TAP).orElseThrow();
-		var snapshot = characterCalculationService.getSpellCostSnapshot(player, ability, (Character) null);
+		var snapshot = characterCalculationService.getSpellCostSnapshot(player, ability, null);
 
 		assertThat(snapshot.getResourceType()).isEqualTo(ResourceType.HEALTH);
 		assertThat(snapshot.getCost()).isEqualTo(698);
@@ -356,7 +95,7 @@ class CharacterCalculationServiceTest extends WowCharacterSpringTest {
 		player.resetEquipment();
 
 		var ability = player.getAbility(SHADOWBURN).orElseThrow();
-		var snapshot = characterCalculationService.getSpellCostSnapshot(player, ability, (Character) null);
+		var snapshot = characterCalculationService.getSpellCostSnapshot(player, ability, null);
 
 		assertThat(snapshot.getResourceType()).isEqualTo(ResourceType.MANA);
 		assertThat(snapshot.getCost()).isEqualTo(489);
@@ -529,82 +268,6 @@ class CharacterCalculationServiceTest extends WowCharacterSpringTest {
 		assertThat(snapshot.getInCombatHealthRegen()).isZero();
 		assertThat(snapshot.getUninterruptedManaRegen()).isEqualTo(172);
 		assertThat(snapshot.getInterruptedManaRegen()).isZero();
-	}
-
-	private double getValue(AccumulatedOwnerStats stats, AttributeId id) {
-		return switch (id) {
-			case STRENGTH -> stats.getStrength();
-			case STRENGTH_PCT -> stats.getStrengthPct();
-			case AGILITY -> stats.getAgility();
-			case AGILITY_PCT -> stats.getAgilityPct();
-			case STAMINA -> stats.getStamina();
-			case STAMINA_PCT -> stats.getStaminaPct();
-			case INTELLECT -> stats.getIntellect();
-			case INTELLECT_PCT -> stats.getIntellectPct();
-			case SPIRIT -> stats.getSpirit();
-			case SPIRIT_PCT -> stats.getSpiritPct();
-			case BASE_STATS_PCT -> stats.getBaseStatsPct();
-			case MAX_HEALTH -> stats.getMaxHealth();
-			case MAX_HEALTH_PCT -> stats.getMaxHealthPct();
-			case MAX_MANA -> stats.getMaxMana();
-			case MAX_MANA_PCT -> stats.getMaxManaPct();
-			default -> throw new IllegalArgumentException();
-		};
-	}
-
-	private double getValue(AccumulatedCasterStats stats, AttributeId id) {
-		return switch (id) {
-			case HASTE_RATING -> stats.getHasteRating();
-			case HASTE_PCT -> stats.getHastePct();
-			case CAST_TIME -> stats.getCastTime();
-			case CAST_TIME_PCT -> stats.getCastTimePct();
-			case MANA_COST -> stats.getManaCost();
-			case MANA_COST_PCT -> stats.getManaCostPct();
-			case ENERGY_COST -> stats.getEnergyCost();
-			case ENERGY_COST_PCT -> stats.getEnergyCostPct();
-			case RAGE_COST -> stats.getRageCost();
-			case RAGE_COST_PCT -> stats.getRageCostPct();
-			case HEALTH_COST -> stats.getHealthCost();
-			case HEALTH_COST_PCT -> stats.getHealthCostPct();
-			case COST_REDUCTION_CT -> stats.getCostReductionPct();
-			case COOLDOWN -> stats.getCooldown();
-			case COOLDOWN_PCT -> stats.getCooldownPct();
-			case HIT_RATING -> stats.getHitRating();
-			case HIT_PCT -> stats.getHitPct();
-			case DAMAGE -> stats.getAmount();
-			case DAMAGE_PCT -> stats.getAmountPct();
-			case EFFECT_PCT -> stats.getEffectPct();
-			case POWER -> stats.getPower();
-			case POWER_PCT -> stats.getPowerPct();
-			case POWER_COEFFICIENT_PCT -> stats.getPowerCoeffPct();
-			case CRIT_RATING -> stats.getCritRating();
-			case CRIT_PCT -> stats.getCritPct();
-			case CRIT_EFFECT_PCT -> stats.getCritEffectPct();
-			case CRIT_EFFECT_MULTIPLIER_PCT -> stats.getCritEffectMultiplierPct();
-			case CRIT_COEFF_PCT -> stats.getCritCoeffPct();
-			case DURATION -> stats.getDuration();
-			case DURATION_PCT -> stats.getDurationPct();
-			default -> throw new IllegalArgumentException();
-		};
-	}
-
-	private double getValue(AccumulatedTargetStats stats, AttributeId id) {
-		return switch (id) {
-			case DAMAGE_TAKEN -> stats.getAmountTaken();
-			case DAMAGE_TAKEN_PCT -> stats.getAmountTakenPct();
-			case POWER_TAKEN -> stats.getPowerTaken();
-			case CRIT_TAKEN_PCT -> stats.getCritTakenPct();
-			case RECEIVED_EFFECT_DURATION -> stats.getReceivedEffectDuration();
-			case RECEIVED_EFFECT_DURATION_PCT -> stats.getReceivedEffectDurationPct();
-			default -> throw new IllegalArgumentException();
-		};
-	}
-
-	private PetCharacter getPet(PetType petType) {
-		var abilityName = "Summon " + petType.getName();
-		var sourceAbility = player.getAbility(abilityName).orElseThrow();
-
-		return characterService.createPetCharacter("Pet", petType, player, sourceAbility, PetCharacterImpl::new);
 	}
 
 	PlayerCharacter player;

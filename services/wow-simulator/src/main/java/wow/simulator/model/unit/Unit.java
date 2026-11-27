@@ -2,17 +2,18 @@ package wow.simulator.model.unit;
 
 import wow.character.model.character.Character;
 import wow.character.model.character.Raid;
-import wow.character.model.effect.EffectCollector;
 import wow.character.model.snapshot.*;
 import wow.commons.model.AnyDuration;
 import wow.commons.model.Duration;
 import wow.commons.model.Percent;
 import wow.commons.model.character.PetType;
+import wow.commons.model.effect.Effect;
 import wow.commons.model.spell.*;
 import wow.commons.model.talent.TalentTree;
 import wow.simulator.model.context.CommandContext;
 import wow.simulator.model.context.SpellCastContext;
 import wow.simulator.model.effect.EffectInstance;
+import wow.simulator.model.effect.impl.EffectInstanceImpl;
 import wow.simulator.model.event.EventBus;
 import wow.simulator.model.rng.Rng;
 import wow.simulator.model.time.AnyTime;
@@ -232,7 +233,7 @@ public interface Unit extends Character, SimulationContextSource {
 		getParty().disband();
 	}
 
-	void collectAuras(EffectCollector collector);
+	void collectAuras(List<Effect> collector);
 
 	static boolean areFriendly(Unit first, Unit second) {
 		return first.isFriendlyWith(second);
@@ -264,15 +265,13 @@ public interface Unit extends Character, SimulationContextSource {
 
 	EventBus getEventBus();
 
-	void effectApplied(EffectInstance effectInstance);
+	void effectStarted(EffectInstance effectInstance);
 
-	void effectExpired(EffectInstance effectInstance);
-
-	void effectRemoved(EffectInstance effectInstance);
-
-	void effectStacked(EffectInstance effectInstance);
+	void effectStacked(EffectInstance effectInstance, int deltaStacks);
 
 	void effectStacksIncreased(EffectInstance effectInstance);
 
 	void effectStacksDecreased(EffectInstance effectInstance);
+
+	void effectRemovedFromQueue(EffectInstanceImpl effectInstance);
 }

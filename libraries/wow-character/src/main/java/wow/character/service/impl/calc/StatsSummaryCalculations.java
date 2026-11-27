@@ -1,8 +1,6 @@
 package wow.character.service.impl.calc;
 
 import wow.character.model.character.Character;
-import wow.character.model.snapshot.AccumulatedCasterStats;
-import wow.character.model.snapshot.AccumulatedTargetStats;
 import wow.character.model.snapshot.StatSummary;
 import wow.commons.model.attribute.PowerType;
 import wow.commons.model.spell.SpellSchool;
@@ -27,42 +25,68 @@ import static wow.commons.model.spell.SpellSchool.magicSpellSchoolsStream;
  */
 public class StatsSummaryCalculations extends Calculations {
 	public static StatSummary getStatSummary(Character character) {
-		var snapshot = new StatSummary();
-
 		var baseStatsSnapshot = getBaseStatsSnapshot(character);
+		var regenSnapshot = getRegenSnapshot(character);
 
 		var levelDifference = 3;
 
-		var castStats = AccumulatedCasterStats.forAnySpellCast(character);
-		var hitStats = AccumulatedCasterStats.forAnySpellHit(character);
-		var spellStats = AccumulatedCasterStats.forAnySpellResolution(character);
-		var targetStats = AccumulatedTargetStats.forAnySpellTarget(character);
+		var casterStats = character.forAnySpell();
 
-		accumulateEffects(character, castStats);
-		accumulateEffects(character, hitStats);
-		accumulateEffects(character, spellStats);
+		var strength = baseStatsSnapshot.getStrength();
+		var agility = baseStatsSnapshot.getAgility();
+		var stamina = baseStatsSnapshot.getStamina();
+		var intellect = baseStatsSnapshot.getIntellect();
+		var spirit = baseStatsSnapshot.getSpirit();
+		var maxHealth = baseStatsSnapshot.getMaxHealth();
+		var maxMana = baseStatsSnapshot.getMaxMana();
 
-		var regenSnapshot = getRegenSnapshot(character);
+		var spellPower = (int) casterStats.getPower();
+		var spellDamage = getSpellDamage(character);
+		var spellDamageBySchool = getSpellDamageBySchool(character);
+		var spellDamagePctBySchool = getSpellDamagePctBySchool(character);
+		var spellHealing = getSpellHealing(character);
+		var spellHitPctBonus = getSpellHitPctBonus(character, casterStats);
+		var spellHitPct = getSpellHitPct(character, casterStats, levelDifference);
+		var spellCritPct = getSpellCritPct(character, casterStats, 0);
+		var hastePct = getHastePct(character, casterStats);
+		var hitRating = (int) casterStats.getHitRating();
+		var critRating = (int) casterStats.getCritRating();
+		var hasteRating = (int) casterStats.getHasteRating();
 
-		snapshot.setBaseStatsSnapshot(baseStatsSnapshot);
-		snapshot.setSpellPower((int) spellStats.getPower());
-		snapshot.setSpellDamage(getSpellDamage(character));
-		snapshot.setSpellDamageBySchool(getSpellDamageBySchool(character));
-		snapshot.setSpellDamagePctBySchool(getSpellDamagePctBySchool(character));
-		snapshot.setSpellHealing(getSpellHealing(character));
-		snapshot.setSpellHitPctBonus(getSpellHitPctBonus(character, hitStats));
-		snapshot.setSpellHitPct(getSpellHitPct(character, hitStats, levelDifference));
-		snapshot.setSpellCritPct(getSpellCritPct(character, spellStats, targetStats));
-		snapshot.setSpellHastePct(getHastePct(character, castStats));
-		snapshot.setSpellHitRating((int) hitStats.getHitRating());
-		snapshot.setSpellCritRating((int) spellStats.getCritRating());
-		snapshot.setSpellHasteRating((int) castStats.getHasteRating());
-		snapshot.setOutOfCombatHealthRegen(regenSnapshot.getOutOfCombatHealthRegen());
-		snapshot.setInCombatHealthRegen(regenSnapshot.getInCombatHealthRegen());
-		snapshot.setUninterruptedManaRegen(regenSnapshot.getUninterruptedManaRegen());
-		snapshot.setInterruptedManaRegen(regenSnapshot.getInterruptedManaRegen());
+		var outOfCombatHealthRegen = regenSnapshot.getOutOfCombatHealthRegen();
+		var inCombatHealthRegen = regenSnapshot.getInCombatHealthRegen();
+		var uninterruptedManaRegen = regenSnapshot.getUninterruptedManaRegen();
+		var interruptedManaRegen = regenSnapshot.getInterruptedManaRegen();
 
-		return snapshot;
+		var summary = new StatSummary();
+
+		summary.setStrength(strength);
+		summary.setAgility(agility);
+		summary.setStamina(stamina);
+		summary.setIntellect(intellect);
+		summary.setSpirit(spirit);
+		summary.setMaxHealth(maxHealth);
+		summary.setMaxMana(maxMana);
+
+		summary.setSpellPower(spellPower);
+		summary.setSpellDamage(spellDamage);
+		summary.setSpellDamageBySchool(spellDamageBySchool);
+		summary.setSpellDamagePctBySchool(spellDamagePctBySchool);
+		summary.setSpellHealing(spellHealing);
+		summary.setSpellHitPctBonus(spellHitPctBonus);
+		summary.setSpellHitPct(spellHitPct);
+		summary.setSpellCritPct(spellCritPct);
+		summary.setSpellHastePct(hastePct);
+		summary.setSpellHitRating(hitRating);
+		summary.setSpellCritRating(critRating);
+		summary.setSpellHasteRating(hasteRating);
+
+		summary.setOutOfCombatHealthRegen(outOfCombatHealthRegen);
+		summary.setInCombatHealthRegen(inCombatHealthRegen);
+		summary.setUninterruptedManaRegen(uninterruptedManaRegen);
+		summary.setInterruptedManaRegen(interruptedManaRegen);
+
+		return summary;
 	}
 
 	private static Map<SpellSchool, Integer> getSpellDamageBySchool(Character caster) {
@@ -88,7 +112,7 @@ public class StatsSummaryCalculations extends Calculations {
 	}
 
 	private static double getSpellDamagePct(Character caster, SpellSchool school) {
-		return getSpellPctAmount(caster, SPELL_DAMAGE, school);
+		return getSpellPctAmount(caster, school);
 	}
 
 	private static int getSpellHealing(Character caster) {
@@ -96,16 +120,14 @@ public class StatsSummaryCalculations extends Calculations {
 	}
 
 	private static int getSpellAmount(Character caster, PowerType powerType, SpellSchool school) {
-		var spellStats = AccumulatedCasterStats.forAnySpellResolution(caster, powerType, school);
+		var spellStats = caster.forAnySpellResolution(powerType, school);
 
-		accumulateEffects(caster, spellStats);
 		return (int) spellStats.getPower();
 	}
 
-	private static double getSpellPctAmount(Character caster, PowerType powerType, SpellSchool school) {
-		var spellStats = AccumulatedCasterStats.forAnySpellResolution(caster, powerType, school);
+	private static double getSpellPctAmount(Character caster, SpellSchool school) {
+		var spellStats = caster.forAnySpellResolution(SPELL_DAMAGE, school);
 
-		accumulateEffects(caster, spellStats);
 		return spellStats.getAmountPct();
 	}
 }

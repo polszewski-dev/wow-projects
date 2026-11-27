@@ -1,26 +1,15 @@
 package wow.character.service.impl.calc;
 
 import wow.character.model.character.Character;
-import wow.character.model.snapshot.AccumulatedCasterStats;
-import wow.character.model.snapshot.AccumulatedTargetStats;
 import wow.character.model.snapshot.EffectDurationSnapshot;
-import wow.character.util.AbstractEffectCollector;
+import wow.character.model.stats.CasterStatsView;
+import wow.character.model.stats.TargetStatsView;
 import wow.commons.model.Duration;
-import wow.commons.model.attribute.Attribute;
-import wow.commons.model.effect.Effect;
-import wow.commons.model.effect.EffectAugmentations;
-import wow.commons.model.effect.component.Event;
-import wow.commons.model.effect.component.StatConversion;
 import wow.commons.model.spell.Ability;
 import wow.commons.model.spell.Spell;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import static wow.character.model.snapshot.AttributePredicates.ANY_TARGET;
 import static wow.character.service.impl.calc.CastCalculations.getActualCastTime;
 import static wow.character.service.impl.calc.CastCalculations.getHastePct;
-import static wow.commons.model.attribute.AttributeId.EFFECT_PCT;
 import static wow.commons.model.spell.SpellTargetType.GROUND;
 import static wow.commons.model.spell.component.ComponentCommand.ApplyEffect;
 
@@ -29,32 +18,18 @@ import static wow.commons.model.spell.component.ComponentCommand.ApplyEffect;
  * Date: 2026-10-25
  */
 public class EffectCalculations extends Calculations {
-	private static AccumulatedCasterStats getAccumulatedDurationStats(Character caster, Spell spell, Character target, ApplyEffect command) {
-		var durationStats = AccumulatedCasterStats.forSpellEffectDuration(caster, spell, target, command);
-
-		accumulateEffects(caster, durationStats);
-		return durationStats;
-	}
-
-	private static AccumulatedTargetStats getAccumulatedPartialTargetStats(Spell spell, Character target, ApplyEffect command) {
+	private static TargetStatsView getTargetStats(Spell spell, Character target, ApplyEffect command) {
 		if (spell instanceof Ability ability && (ability.isChanneled() || command.target().hasType(GROUND))) {
 			return null;
 		}
 
-		var receivedEffectStats = AccumulatedTargetStats.forSpellEffectTarget(target, spell, command);
-
-		accumulateEffects(target, receivedEffectStats);
-		return receivedEffectStats;
+		return target.forSpellEffectTarget(spell, command);
 	}
 
 	public static EffectDurationSnapshot getEffectDurationSnapshot(Character caster, Spell spell, Character target, ApplyEffect command) {
-		var durationStats = getAccumulatedDurationStats(caster, spell, target, command);
-		var receivedEffectStats = getAccumulatedPartialTargetStats(spell, target, command);
+		var durationStats = caster.forSpellEffectDuration(spell, target, command);
+		var receivedEffectStats = getTargetStats(spell, target, command);
 
-		return getEffectDurationSnapshot(caster, spell, command, durationStats, receivedEffectStats);
-	}
-
-	public static EffectDurationSnapshot getEffectDurationSnapshot(Character caster, Spell spell, ApplyEffect command, AccumulatedCasterStats durationStats, AccumulatedTargetStats receivedEffectStats) {
 		if (spell instanceof Ability ability && ability.isChanneled()) {
 			return getChanneledEffectDurationSnapshot(caster, command, durationStats, receivedEffectStats);
 		}
@@ -68,7 +43,7 @@ public class EffectCalculations extends Calculations {
 		}
 	}
 
-	private static EffectDurationSnapshot getChanneledEffectDurationSnapshot(Character caster, ApplyEffect command, AccumulatedCasterStats durationStats, AccumulatedTargetStats receivedEffectStats) {
+	private static EffectDurationSnapshot getChanneledEffectDurationSnapshot(Character caster, ApplyEffect command, CasterStatsView durationStats, TargetStatsView receivedEffectStats) {
 		var effect = command.effect();
 
 		var baseDuration = (Duration) command.duration();
@@ -91,7 +66,7 @@ public class EffectCalculations extends Calculations {
 		return durationSnapshot;
 	}
 
-	private static EffectDurationSnapshot getPeriodicEffectDurationSnapshot(ApplyEffect command, AccumulatedCasterStats durationStats, AccumulatedTargetStats receivedEffectStats) {
+	private static EffectDurationSnapshot getPeriodicEffectDurationSnapshot(ApplyEffect command, CasterStatsView durationStats, TargetStatsView receivedEffectStats) {
 		var effect = command.effect();
 		var baseDuration = (Duration) command.duration();
 		var tickInterval = effect.getTickInterval();
@@ -107,7 +82,7 @@ public class EffectCalculations extends Calculations {
 		return durationSnapshot;
 	}
 
-	private static EffectDurationSnapshot getNonPeriodicEffectDurationSnapshot(ApplyEffect command, AccumulatedCasterStats durationStats, AccumulatedTargetStats receivedEffectStats) {
+	private static EffectDurationSnapshot getNonPeriodicEffectDurationSnapshot(ApplyEffect command, CasterStatsView durationStats, TargetStatsView receivedEffectStats) {
 		var baseDuration = command.duration();
 		var duration = baseDuration.isInfinite()
 				? baseDuration
@@ -122,7 +97,7 @@ public class EffectCalculations extends Calculations {
 		return durationSnapshot;
 	}
 
-	private static Duration getEffectDuration(Duration baseDuration, AccumulatedCasterStats durationStats, AccumulatedTargetStats receivedEffectStats) {
+	private static Duration getEffectDuration(Duration baseDuration, CasterStatsView durationStats, TargetStatsView receivedEffectStats) {
 		var baseDurationSeconds = baseDuration.getSeconds();
 		var duration = durationStats.getDuration();
 		var durationPct = durationStats.getDurationPct();
@@ -135,62 +110,5 @@ public class EffectCalculations extends Calculations {
 		var result = addAndMultiplyByPct(baseDurationSeconds, duration, durationPct);
 
 		return Duration.seconds(result);
-	}
-
-	public static EffectAugmentations getEffectAugmentations(Character caster, Spell spell, Character target) {
-		if (!(spell instanceof Ability ability)) {
-			return EffectAugmentations.EMPTY;
-		}
-
-		var collector = new EffectAugmentationCollector(caster, ability, target);
-
-		collector.solveAll();
-
-		return new EffectAugmentations(
-				collector.accumulatedEffectIncreasePct.getEffectPct(),
-				collector.extraModifiers,
-				collector.extraStatConversions,
-				collector.extraEvents
-		);
-	}
-
-	private static class EffectAugmentationCollector extends AbstractEffectCollector.OnlyEffects {
-		final Ability ability;
-		final Character target;
-		final AccumulatedCasterStats accumulatedEffectIncreasePct;
-
-		List<Attribute> extraModifiers = new ArrayList<>();
-		List<StatConversion> extraStatConversions = new ArrayList<>();
-		List<Event> extraEvents = new ArrayList<>();
-
-		EffectAugmentationCollector(Character caster, Ability ability, Character target) {
-			super(caster);
-			this.ability = ability;
-			this.target = target;
-			this.accumulatedEffectIncreasePct = AccumulatedCasterStats.forSpellSingleStat(EFFECT_PCT, caster, ability, target);
-		}
-
-		@Override
-		public void addEffect(Effect effect, int stackCount) {
-			if (!effect.hasAugmentedAbilities()) {
-				checkForMatchingEffectIncreases(effect, stackCount);
-			} else if (effect.augments(ability.getAbilityId())) {
-				extractAugmentations(effect);
-			}
-		}
-
-		private void extractAugmentations(Effect effect) {
-			var modifierAttributeList = effect.getModifierAttributeList();
-
-			extraModifiers.addAll(modifierAttributeList);
-			extraStatConversions.addAll(effect.getStatConversions());
-			extraEvents.addAll(effect.getEvents());
-		}
-
-		private void checkForMatchingEffectIncreases(Effect effect, int stackCount) {
-			var modifierAttributeList = effect.getModifierAttributeList();
-
-			accumulatedEffectIncreasePct.accumulateAttributes(modifierAttributeList, stackCount, ANY_TARGET);
-		}
 	}
 }

@@ -5,8 +5,8 @@ import lombok.RequiredArgsConstructor;
 import wow.character.model.ability.ShootAbility;
 import wow.character.model.character.Character;
 import wow.character.model.character.*;
-import wow.character.model.effect.EffectCollector;
 import wow.character.model.equipment.Equipment;
+import wow.character.model.stats.impl.StatsViewImpl;
 import wow.character.model.talent.Talents;
 import wow.commons.model.buff.Buff;
 import wow.commons.model.categorization.PveRole;
@@ -58,7 +58,7 @@ public abstract class CharacterImpl implements Character {
 
 	private static final String IDLE_SCRIPT = "idle";
 
-	public CharacterImpl(
+	protected CharacterImpl(
 			String name,
 			Phase phase,
 			CharacterClass characterClass,
@@ -196,93 +196,87 @@ public abstract class CharacterImpl implements Character {
 	}
 
 	@Override
-	public void collectEffects(EffectCollector collector) {
-		getTalents().collectEffects(collector);
-		getEquipment().collectEffects(collector);
-		getBuffs().collectEffects(collector);
-		for (var racial : getRacials()) {
-			collector.addEffect(racial);
-		}
-	}
-
-	@Override
 	public void itemStatsAdded(Item item) {
-		//todo
+		getStatsViewImpl().itemStatsAdded(item);
 	}
 
 	@Override
 	public void itemStatsRemoved(Item item) {
-		//todo
+		getStatsViewImpl().itemStatsRemoved(item);
 	}
 
 	@Override
 	public void itemSetBonusAdded(ItemSetBonus setBonus) {
-		//todo
+		getStatsViewImpl().itemSetBonusAdded(setBonus);
 	}
 
 	@Override
 	public void itemSetBonusRemoved(ItemSetBonus setBonus) {
-		//todo
+		getStatsViewImpl().itemSetBonusRemoved(setBonus);
 	}
 
 	@Override
 	public void enchantStatsAdded(Enchant enchant) {
-		//todo
+		getStatsViewImpl().enchantStatsAdded(enchant);
 	}
 
 	@Override
 	public void enchantStatsRemoved(Enchant enchant) {
-		//todo
+		getStatsViewImpl().enchantStatsRemoved(enchant);
 	}
 
 	@Override
 	public void gemStatsAdded(Gem gem) {
-		//todo
+		getStatsViewImpl().gemStatsAdded(gem);
 	}
 
 	@Override
 	public void gemStatsRemoved(Gem gem) {
-		//todo
+		getStatsViewImpl().gemStatsRemoved(gem);
 	}
 
 	@Override
 	public void socketBonusAdded(Effect socketBonus) {
-		//todo
+		getStatsViewImpl().socketBonusAdded(socketBonus);
 	}
 
 	@Override
 	public void socketBonusRemoved(Effect socketBonus) {
-		//todo
+		getStatsViewImpl().socketBonusRemoved(socketBonus);
 	}
 
 	@Override
 	public void talentEnabled(Talent talent) {
-		//todo
+		getStatsViewImpl().talentEnabled(talent);
 	}
 
 	@Override
 	public void talentDisabled(Talent talent) {
-		//todo
+		getStatsViewImpl().talentDisabled(talent);
 	}
 
 	@Override
 	public void buffEnabled(Buff buff) {
-		//todo
+		getStatsViewImpl().buffEnabled(buff);
 	}
 
 	@Override
 	public void buffDisabled(Buff buff) {
-		//todo
+		getStatsViewImpl().buffDisabled(buff);
 	}
 
 	@Override
 	public void consumableEnabled(Consumable consumable) {
-		//todo
+		getStatsViewImpl().consumableEnabled(consumable);
 	}
 
 	@Override
 	public void consumableDisabled(Consumable consumable) {
-		//todo
+		getStatsViewImpl().consumableDisabled(consumable);
+	}
+
+	private StatsViewImpl getStatsViewImpl() {
+		return (StatsViewImpl) getStatsView();
 	}
 
 	@Override

@@ -1,12 +1,9 @@
 package wow.character.service.impl.calc;
 
 import wow.character.model.character.Character;
-import wow.character.model.snapshot.AccumulatedOwnerStats;
-import wow.character.model.snapshot.BaseStatsSnapshot;
 import wow.character.model.snapshot.RegenSnapshot;
 
 import static java.lang.Math.*;
-import static wow.character.service.impl.calc.BaseStatsCalculations.getBaseStatsSnapshot;
 
 /**
  * User: POlszewski
@@ -14,10 +11,9 @@ import static wow.character.service.impl.calc.BaseStatsCalculations.getBaseStats
  */
 public class RegenCalculations extends Calculations {
 	public static RegenSnapshot getRegenSnapshot(Character character) {
-		var baseStats = getBaseStatsSnapshot(character);
-		var regenStats = getRegenStats(character);
+		var regenStats = character.getStatsView();
 
-		var spiritBasedRegen = getSpiritBasedRegen(baseStats, character);
+		var spiritBasedRegen = getSpiritBasedRegen(character);
 		var manaRegenPct = regenStats.getManaRegenPct();
 		var mp5 = regenStats.getMp5();
 		var inCombatManaRegenPct = clamp(regenStats.getInCombatManaRegenPct(), 0, 100);
@@ -44,9 +40,10 @@ public class RegenCalculations extends Calculations {
 		return snapshot;
 	}
 
-	private static int getSpiritBasedRegen(BaseStatsSnapshot baseStats, Character character) {
-		var intellect = baseStats.getIntellect();
-		var spirit = baseStats.getSpirit();
+	private static int getSpiritBasedRegen(Character character) {
+		var baseStats = character.getStatsView();
+		var intellect = baseStats.getTotalIntellect();
+		var spirit = baseStats.getTotalSpirit();
 		var baseRegen = getBaseManaRegen(character);
 
 		return (int) ceil(5 * (0.001 + sqrt(intellect) * spirit * baseRegen));
@@ -61,14 +58,6 @@ public class RegenCalculations extends Calculations {
 		}
 
 		return BASE_MANA_REGEN_PER_LEVEL[level];
-	}
-
-	private static AccumulatedOwnerStats getRegenStats(Character character) {
-		var regenStats = AccumulatedOwnerStats.forRegen(character);
-
-		accumulateEffects(character, regenStats);
-
-		return regenStats;
 	}
 
 	private static final double[] BASE_MANA_REGEN_PER_LEVEL = {

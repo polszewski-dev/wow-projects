@@ -1,8 +1,6 @@
 package wow.character.model.talent;
 
 import wow.character.model.character.Character;
-import wow.character.model.effect.EffectCollection;
-import wow.character.model.effect.EffectCollector;
 import wow.character.util.TalentLinkFormatter;
 import wow.character.util.TalentLinkParser;
 import wow.commons.model.talent.Talent;
@@ -17,7 +15,7 @@ import java.util.stream.Stream;
  * User: POlszewski
  * Date: 2022-12-20
  */
-public class Talents implements EffectCollection {
+public class Talents {
 	private final Character owner;
 	private final Map<TalentId, Talent> availableTalentsById;
 	private final Map<TalentNameRank, Talent> availableTalentsByNameRank;
@@ -195,13 +193,6 @@ public class Talents implements EffectCollection {
 	private void talentDisabled(Talent talent) {
 		if (talent != null) {
 			owner.talentDisabled(talent);
-		}
-	}
-
-	@Override
-	public void collectEffects(EffectCollector collector) {
-		for (var talent : talentByName.values()) {
-			collector.addEffect(talent.getEffect());
 		}
 	}
 }

@@ -20,7 +20,13 @@ import java.util.function.Function;
 @Getter
 @Setter
 public class StatSummary {
-	private BaseStatsSnapshot baseStatsSnapshot;
+	private int strength;
+	private int agility;
+	private int stamina;
+	private int intellect;
+	private int spirit;
+	private int maxHealth;
+	private int maxMana;
 	private int spellPower;
 	private int spellDamage;
 	private Map<SpellSchool, Integer> spellDamageBySchool;
@@ -38,34 +44,6 @@ public class StatSummary {
 	private int uninterruptedManaRegen;
 	private int interruptedManaRegen;
 
-	public int getStrength() {
-		return baseStatsSnapshot.getStrength();
-	}
-
-	public int getAgility() {
-		return baseStatsSnapshot.getAgility();
-	}
-
-	public int getStamina() {
-		return baseStatsSnapshot.getStamina();
-	}
-
-	public int getIntellect() {
-		return baseStatsSnapshot.getIntellect();
-	}
-
-	public int getSpirit() {
-		return baseStatsSnapshot.getSpirit();
-	}
-
-	public int getMaxHealth() {
-		return baseStatsSnapshot.getMaxHealth();
-	}
-
-	public int getMaxMana() {
-		return baseStatsSnapshot.getMaxMana();
-	}
-
 	public int getSpellDamage(SpellSchool school) {
 		return spellDamageBySchool.getOrDefault(school, 0);
 	}
@@ -76,7 +54,13 @@ public class StatSummary {
 
 	public StatSummary difference(StatSummary other) {
 		return new StatSummary(
-				baseStatsSnapshot.difference(other.baseStatsSnapshot),
+				strength - other.strength,
+				agility - other.agility,
+				stamina - other.stamina,
+				intellect - other.intellect,
+				spirit - other.spirit,
+				maxHealth - other.maxHealth,
+				maxMana - other.maxMana,
 				spellPower - other.spellPower,
 				spellDamage - other.spellDamage,
 				getDamageBySchoolDifference(other),
