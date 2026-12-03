@@ -5,7 +5,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import wow.commons.model.Percent;
 import wow.commons.model.attribute.Attribute;
 import wow.commons.model.attribute.AttributeCondition;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.talent.TalentTree;
 
 import java.util.List;
@@ -44,11 +43,11 @@ class AttributesParserTest {
 	@ParameterizedTest
 	@MethodSource("testData")
 	void parseWithoutValue(TestData testData) {
-		if (testData.attributes().list().size() > 1) {
+		if (testData.attributes().size() > 1) {
 			return;
 		}
 
-		var firstAttribute = testData.attributes.list().getFirst();
+		var firstAttribute = testData.attributes.getFirst();
 		var result = AttributesParser.parse(testData.stringWithoutValue(), firstAttribute.value());
 
 		assertThat(result).isEqualTo(firstAttribute);
@@ -58,9 +57,9 @@ class AttributesParserTest {
 		return TEST_DATA.stream();
 	}
 
-	record TestData(String string, Attributes attributes) {
+	record TestData(String string, List<Attribute> attributes) {
 		TestData(String string, Attribute... attributes) {
-			this(string, Attributes.of(attributes));
+			this(string, List.of(attributes));
 		}
 
 		String stringWithoutValue() {

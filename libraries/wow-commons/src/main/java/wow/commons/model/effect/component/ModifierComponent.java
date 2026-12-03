@@ -1,7 +1,8 @@
 package wow.commons.model.effect.component;
 
-import wow.commons.model.attribute.Attributes;
+import wow.commons.model.attribute.Attribute;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -9,7 +10,7 @@ import java.util.Objects;
  * Date: 2023-09-16
  */
 public record ModifierComponent(
-		Attributes attributes
+		List<Attribute> attributes
 ) implements EffectComponent {
 	public ModifierComponent {
 		Objects.requireNonNull(attributes);

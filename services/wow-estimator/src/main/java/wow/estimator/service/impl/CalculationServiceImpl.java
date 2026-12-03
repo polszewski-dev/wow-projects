@@ -6,8 +6,8 @@ import wow.character.model.snapshot.StatSummary;
 import wow.character.service.CharacterCalculationService;
 import wow.character.service.CharacterService;
 import wow.commons.model.Duration;
+import wow.commons.model.attribute.Attribute;
 import wow.commons.model.attribute.AttributeId;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.buff.BuffCategory;
 import wow.commons.model.effect.impl.AttributeEffect;
 import wow.commons.model.spell.Ability;
@@ -18,6 +18,7 @@ import wow.estimator.util.RotationStatsCalculator;
 import wow.estimator.util.SpecialAbilitySolver;
 import wow.estimator.util.StatEquivalentFinder;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import static wow.commons.model.attribute.AttributeId.*;
@@ -191,7 +192,7 @@ public class CalculationServiceImpl implements CalculationService {
 
 		var specialAbility = SpecialAbility.of(
 				new AttributeEffect(
-						Attributes.of(stat, equivalentAmount)
+						List.of(Attribute.of(stat, equivalentAmount))
 				)
 		);
 

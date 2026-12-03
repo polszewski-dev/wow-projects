@@ -50,7 +50,7 @@ public class EffectImpl implements Effect {
 		if (modifierComponent == null) {
 			return List.of();
 		}
-		return modifierComponent.attributes().list();
+		return modifierComponent.attributes();
 	}
 
 	public void attachSource(EffectSource source) {

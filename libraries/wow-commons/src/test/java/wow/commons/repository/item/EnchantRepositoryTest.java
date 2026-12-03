@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import wow.commons.WowCommonsSpringTest;
 import wow.commons.constant.AttributeConditions;
 import wow.commons.model.attribute.Attribute;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.categorization.ItemRarity;
 import wow.commons.model.categorization.ItemSubType;
 import wow.commons.model.categorization.ItemType;
@@ -197,7 +196,7 @@ class EnchantRepositoryTest extends WowCommonsSpringTest {
 						"Runic Spellthread",
 						List.of(
 								new StatLine(
-										Attributes.of(
+										List.of(
 												Attribute.of(POWER, 35, AttributeConditions.SPELL),
 												Attribute.of(STAMINA, 20)
 										),

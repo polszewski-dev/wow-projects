@@ -1,6 +1,6 @@
 package wow.estimator.model;
 
-import wow.commons.model.attribute.Attributes;
+import wow.commons.model.attribute.Attribute;
 
 import java.util.List;
 
@@ -9,7 +9,7 @@ import java.util.List;
  * Date: 2021-10-13
  */
 public record AttributesDiff(
-		Attributes attributes,
+		List<Attribute> attributes,
 		List<SpecialAbility> addedAbilities,
 		List<SpecialAbility> removedAbilities
 ) {

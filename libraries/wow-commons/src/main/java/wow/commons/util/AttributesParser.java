@@ -1,7 +1,6 @@
 package wow.commons.util;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.util.StringUtils;
 import wow.commons.model.Percent;
 import wow.commons.model.attribute.*;
 import wow.commons.model.talent.TalentTree;
@@ -42,9 +41,9 @@ public class AttributesParser {
 
 	 */
 
-	public static Attributes parse(String value) {
+	public static List<Attribute> parse(String value) {
 		if (value == null || value.isBlank()) {
-			return Attributes.EMPTY;
+			return List.of();
 		}
 
 		var list = Stream.of(value.split(Pattern.quote(ATTRIBUTE_SEPARATOR)))
@@ -52,15 +51,13 @@ public class AttributesParser {
 				.map(AttributesParser::parse)
 				.toList();
 
-		list = List.copyOf(list);
-
-		var attributes = Attributes.of(list);
+		var attributes = List.copyOf(list);
 
 		return cache(attributes);
 	}
 
 	public static Attribute parse(String id, double value) {
-		return parse(value + " " + id).list().getFirst();
+		return parse(value + " " + id).getFirst();
 	}
 
 	private Attribute parse() {

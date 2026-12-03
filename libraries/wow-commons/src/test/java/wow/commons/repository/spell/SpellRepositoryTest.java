@@ -14,7 +14,6 @@ import wow.commons.model.Percent;
 import wow.commons.model.attribute.Attribute;
 import wow.commons.model.attribute.AttributeCondition;
 import wow.commons.model.attribute.AttributeTarget;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.character.CharacterClassId;
 import wow.commons.model.character.PetType;
 import wow.commons.model.character.RaceId;
@@ -665,7 +664,7 @@ class SpellRepositoryTest extends WowCommonsSpringTest {
 				new ModifierComponentData(
 						18288,
 						new ModifierComponent(
-								Attributes.of(
+								List.of(
 										Attribute.of(EFFECT_PCT, 50, AttributeCondition.comma(
 												AttributeConditions.CURSE_OF_DOOM,
 												AttributeConditions.CURSE_OF_AGONY
@@ -677,7 +676,7 @@ class SpellRepositoryTest extends WowCommonsSpringTest {
 				new ModifierComponentData(
 						18803,
 						new ModifierComponent(
-								Attributes.of(
+								List.of(
 										Attribute.of(HASTE_RATING, 320, AttributeConditions.SPELL)
 								)
 						)

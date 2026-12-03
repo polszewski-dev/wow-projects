@@ -3,7 +3,8 @@ package wow.commons.util;
 import wow.commons.model.attribute.Attribute;
 import wow.commons.model.attribute.AttributeScaling;
 import wow.commons.model.attribute.AttributeTarget;
-import wow.commons.model.attribute.Attributes;
+
+import java.util.List;
 
 import static java.util.stream.Collectors.joining;
 import static wow.commons.model.attribute.AttributeScaling.*;
@@ -18,8 +19,8 @@ public class AttributesFormater {
 	static final String ATTRIBUTE_SEPARATOR = ";";
 	private static final String VALUE_PLACEHOLDER = "{value}";
 
-	public static String format(Attributes attributes) {
-		return attributes.list().stream()
+	public static String format(List<Attribute> attributes) {
+		return attributes.stream()
 				.map(AttributesFormater::format)
 				.collect(joining(" " + ATTRIBUTE_SEPARATOR + " "));
 	}

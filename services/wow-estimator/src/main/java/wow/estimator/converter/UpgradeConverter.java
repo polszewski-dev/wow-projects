@@ -38,7 +38,6 @@ public class UpgradeConverter implements Converter<Upgrade, UpgradeDTO> {
 	private List<String> getStatDiff(AttributesDiff statDifference) {
 		return statDifference
 				.attributes()
-				.list()
 				.stream()
 				.map(AttributeFormatter::format)
 				.toList();

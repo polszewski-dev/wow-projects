@@ -6,11 +6,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import wow.commons.WowCommonsSpringTest;
 import wow.commons.constant.AttributeConditions;
 import wow.commons.model.attribute.Attribute;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.effect.EffectId;
 import wow.commons.model.effect.impl.AttributeEffect;
 import wow.commons.model.pve.PhaseId;
 import wow.commons.repository.spell.SpellRepository;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static wow.commons.model.attribute.AttributeId.*;
@@ -25,7 +26,7 @@ class ItemEffectMapperTest extends WowCommonsSpringTest {
 
 	@Test
 	void attributeEffect() {
-		var attributes = Attributes.of(
+		var attributes = List.of(
 				Attribute.of(POWER, 10, AttributeConditions.SPELL),
 				Attribute.of(CRIT_RATING, 20, AttributeConditions.SPELL),
 				Attribute.of(CAST_TIME, -0.25, AttributeConditions.FLAMESTRIKE)

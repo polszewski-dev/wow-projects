@@ -29,7 +29,7 @@ class AttributesDiffFinderTest extends WowEstimatorSpringTest {
 		var finder = new AttributesDiffFinder(player, ItemSlotGroup.CHEST, List.of(chest));
 		var diff = finder.getDiff();
 
-		assertThat(diff.attributes().list()).isEqualTo(List.of(
+		assertThat(diff.attributes()).isEqualTo(List.of(
 				Attribute.of(STAMINA, 36),
 				Attribute.of(INTELLECT, 34),
 				Attribute.of(POWER, 76, SPELL),
@@ -54,7 +54,7 @@ class AttributesDiffFinderTest extends WowEstimatorSpringTest {
 		var finder = new AttributesDiffFinder(player, ItemSlotGroup.SHOULDER, List.of(shoulder));
 		var diff = finder.getDiff();
 
-		assertThat(diff.attributes().list()).isEqualTo(List.of(
+		assertThat(diff.attributes()).isEqualTo(List.of(
 				Attribute.of(STAMINA, 7),
 				Attribute.of(POWER, 9, SPELL),
 				Attribute.of(CRIT_RATING, 12, SPELL),
@@ -80,7 +80,7 @@ class AttributesDiffFinderTest extends WowEstimatorSpringTest {
 		var finder = new AttributesDiffFinder(player, ItemSlotGroup.SHOULDER, List.of(t6Shoulder));
 		var diff = finder.getDiff();
 
-		assertThat(diff.attributes().list()).isEqualTo(List.of(
+		assertThat(diff.attributes()).isEqualTo(List.of(
 				Attribute.of(STAMINA, 19),
 				Attribute.of(POWER, 9, SPELL),
 				Attribute.of(HIT_RATING, 7, SPELL),
@@ -106,7 +106,7 @@ class AttributesDiffFinderTest extends WowEstimatorSpringTest {
 		var finder = new AttributesDiffFinder(player, ItemSlotGroup.TRINKET_1, List.of(silver));
 		var diff = finder.getDiff();
 
-		assertThat(diff.attributes().list()).isEqualTo(List.of(
+		assertThat(diff.attributes()).isEqualTo(List.of(
 				Attribute.of(HIT_RATING, -32, SPELL),
 				Attribute.of(HASTE_RATING, 54, SPELL)
 		));

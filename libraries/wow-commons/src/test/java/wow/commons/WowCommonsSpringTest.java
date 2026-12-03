@@ -8,7 +8,6 @@ import wow.commons.model.Percent;
 import wow.commons.model.attribute.Attribute;
 import wow.commons.model.attribute.AttributeCondition;
 import wow.commons.model.attribute.AttributeId;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.effect.Effect;
 import wow.commons.model.effect.EffectSource;
 import wow.commons.model.effect.component.*;
@@ -75,7 +74,7 @@ public abstract class WowCommonsSpringTest {
 		}
 	}
 
-	protected static void assertEffect(Effect effect, Attributes attributes, String tooltip, EffectSource source) {
+	protected static void assertEffect(Effect effect, List<Attribute> attributes, String tooltip, EffectSource source) {
 		assertThat(effect.getModifierComponent()).isNotNull();
 		assertThat(effect.getModifierComponent().attributes()).isEqualTo(attributes);
 		assertThat(effect.getTooltip()).isEqualTo(tooltip);
@@ -98,13 +97,13 @@ public abstract class WowCommonsSpringTest {
 
 	public record StatsData(String name, List<StatLine> statLines) {}
 
-	public record StatLine(Attributes attributes, String tooltip) {
+	public record StatLine(List<Attribute> attributes, String tooltip) {
 		public StatLine(Effect effect) {
 			this(effect.getModifierComponent().attributes(), effect.getTooltip());
 		}
 
 		public StatLine(AttributeId id, double value, AttributeCondition condition, String tooltip) {
-			this(Attributes.of(id, value, condition), tooltip);
+			this(List.of(Attribute.of(id, value, condition)), tooltip);
 		}
 
 		public StatLine(AttributeId id, double value, String tooltip) {

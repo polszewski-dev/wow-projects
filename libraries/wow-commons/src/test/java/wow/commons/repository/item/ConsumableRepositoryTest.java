@@ -7,11 +7,12 @@ import wow.commons.constant.AttributeConditions;
 import wow.commons.model.Duration;
 import wow.commons.model.attribute.Attribute;
 import wow.commons.model.attribute.AttributeId;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.item.ConsumableId;
 import wow.commons.model.pve.PhaseId;
 import wow.commons.model.spell.GroupCooldownId;
 import wow.commons.model.spell.SpellTargets;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static wow.commons.constant.AbilityIds.DESTRUCTION_POTION;
@@ -44,7 +45,7 @@ class ConsumableRepositoryTest extends WowCommonsSpringTest {
 		assertEffectApplication(consumable.getActivatedAbility(), SpellTargets.SELF, 15, 1, 1, 1);
 		assertEffect(
 				consumable.getActivatedAbility().getApplyEffectCommands().getFirst().effect(),
-				Attributes.of(
+				List.of(
 						Attribute.of(AttributeId.CRIT_PCT, 2, AttributeConditions.SPELL),
 						Attribute.of(AttributeId.POWER, 120, AttributeConditions.SPELL_DAMAGE)
 				),

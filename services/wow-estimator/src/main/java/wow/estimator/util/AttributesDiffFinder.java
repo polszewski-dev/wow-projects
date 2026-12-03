@@ -4,7 +4,6 @@ import wow.character.model.equipment.EquippableItem;
 import wow.commons.model.attribute.Attribute;
 import wow.commons.model.attribute.AttributeCondition;
 import wow.commons.model.attribute.AttributeId;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.categorization.ItemSlotGroup;
 import wow.commons.model.config.Described;
 import wow.commons.model.effect.Effect;
@@ -50,7 +49,7 @@ public class AttributesDiffFinder {
 		sortResults();
 
 		return new AttributesDiff(
-				Attributes.of(attributes),
+				attributes,
 				addedAbilities,
 				removedAbilities
 		);

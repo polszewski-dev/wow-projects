@@ -5,7 +5,6 @@ import wow.commons.model.AnyDuration;
 import wow.commons.model.Duration;
 import wow.commons.model.Percent;
 import wow.commons.model.attribute.Attribute;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.categorization.PveRole;
 import wow.commons.model.character.CharacterClassId;
 import wow.commons.model.character.PetType;
@@ -190,9 +189,8 @@ public abstract class WowExcelSheetParser extends ExcelSheetParser {
 		return cache(characterRestriction);
 	}
 
-	protected Attributes readAttributes(String prefix, int maxAttributes) {
-		var list = readSections(maxAttributes, idx -> readAttribute(prefix, idx));
-		var attributes = Attributes.of(list);
+	protected List<Attribute> readAttributes(String prefix, int maxAttributes) {
+		var attributes = readSections(maxAttributes, idx -> readAttribute(prefix, idx));
 
 		return cache(attributes);
 	}

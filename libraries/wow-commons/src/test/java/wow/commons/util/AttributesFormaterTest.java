@@ -25,11 +25,11 @@ class AttributesFormaterTest {
 	@ParameterizedTest
 	@MethodSource("testData")
 	void formatWithoutValue(TestData testData) {
-		if (testData.attributes().list().size() > 1) {
+		if (testData.attributes().size() > 1) {
 			return;
 		}
 
-		var firstAttribute = testData.attributes().list().getFirst();
+		var firstAttribute = testData.attributes().getFirst();
 		var result = AttributesFormater.formatWithoutValue(firstAttribute);
 
 		assertThat(result).isEqualTo(testData.stringWithoutValue());

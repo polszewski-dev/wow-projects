@@ -2,7 +2,6 @@ package wow.commons.model.effect.impl;
 
 import lombok.Getter;
 import wow.commons.model.attribute.Attribute;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.character.FormType;
 import wow.commons.model.config.Description;
 import wow.commons.model.config.TimeRestriction;
@@ -33,17 +32,17 @@ public class AttributeEffect implements Effect {
 		Objects.requireNonNull(augmentedAbilities);
 		this.augmentedAbilities = augmentedAbilities;
 		this.modifierComponent = modifierComponent;
-		this.modifierAttributeList = (modifierComponent != null) ? modifierComponent.attributes().list() : List.of();
+		this.modifierAttributeList = (modifierComponent != null) ? modifierComponent.attributes() : List.of();
 		this.source = source;
 		this.description = description;
 		this.aura = modifierAttributeList.stream().anyMatch(x -> x.target() == PARTY);
 	}
 
-	public AttributeEffect(Attributes attributes) {
+	public AttributeEffect(List<Attribute> attributes) {
 		this(List.of(), attributes, null);
 	}
 
-	public AttributeEffect(List<AbilityId> augmentedAbilities, Attributes attributes, String tooltip) {
+	public AttributeEffect(List<AbilityId> augmentedAbilities, List<Attribute> attributes, String tooltip) {
 		this(
 				augmentedAbilities,
 				new ModifierComponent(attributes),

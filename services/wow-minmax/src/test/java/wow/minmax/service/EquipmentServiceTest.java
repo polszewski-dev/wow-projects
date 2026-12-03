@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import wow.character.model.equipment.EquippableItem;
 import wow.character.model.equipment.GemFilter;
-import wow.commons.model.attribute.Attributes;
+import wow.commons.model.attribute.Attribute;
 import wow.commons.model.categorization.ItemSlot;
 import wow.commons.model.item.*;
 import wow.minmax.model.equipment.ItemSlotStatus;
@@ -100,7 +100,7 @@ class EquipmentServiceTest extends ServiceTest {
 				new SocketStatus(0, SocketType.BLUE, true),
 				new SocketStatus(1, SocketType.YELLOW, true)
 		);
-		var expectedSocketBonus = Attributes.of(POWER, 4, SPELL);
+		var expectedSocketBonus = List.of(Attribute.of(POWER, 4, SPELL));
 
 		assertThat(status.socketStatuses()).isEqualTo(expectedSocketStatuses);
 		assertThat(socketBonusStatus.bonus().getModifierComponent().attributes()).isEqualTo(expectedSocketBonus);
@@ -123,7 +123,7 @@ class EquipmentServiceTest extends ServiceTest {
 				new SocketStatus(0, SocketType.BLUE, false),
 				new SocketStatus(1, SocketType.YELLOW, true)
 		);
-		var expectedSocketBonus = Attributes.of(POWER, 4, SPELL);
+		var expectedSocketBonus = List.of(Attribute.of(POWER, 4, SPELL));
 
 		assertThat(status.socketStatuses()).isEqualTo(expectedSocketStatuses);
 		assertThat(socketBonusStatus.bonus().getModifierComponent().attributes()).isEqualTo(expectedSocketBonus);

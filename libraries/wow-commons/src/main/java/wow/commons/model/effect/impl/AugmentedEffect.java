@@ -1,7 +1,6 @@
 package wow.commons.model.effect.impl;
 
 import wow.commons.model.attribute.Attribute;
-import wow.commons.model.attribute.Attributes;
 import wow.commons.model.character.FormType;
 import wow.commons.model.config.Description;
 import wow.commons.model.config.TimeRestriction;
@@ -147,7 +146,7 @@ public class AugmentedEffect implements Effect {
 
 	private void setModifier(List<Attribute> modifierAttributeList) {
 		this.modifierAttributeList = modifierAttributeList;
-		this.modifierComponent = new ModifierComponent(Attributes.of(modifierAttributeList));
+		this.modifierComponent = new ModifierComponent(modifierAttributeList);
 	}
 
 	private void addStatConversions(List<StatConversion> extraStatConversions) {
