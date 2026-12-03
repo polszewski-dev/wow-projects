@@ -144,6 +144,10 @@ public class Equipment {
 		}
 	}
 
+	public void unequip(ItemSlot slot) {
+		equip(null, slot);
+	}
+
 	private void putOrRemove(ItemSlot slot, EquippableItem item) {
 		var unequipped = get(slot);
 
@@ -178,7 +182,7 @@ public class Equipment {
 
 	public void unequip(ItemSlotGroup slotGroup) {
 		for (var slot : slotGroup.getSlots()) {
-			equip(null, slot);
+			unequip(slot);
 		}
 	}
 

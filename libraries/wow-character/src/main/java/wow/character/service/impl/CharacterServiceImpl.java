@@ -259,7 +259,7 @@ public class CharacterServiceImpl implements CharacterService {
 		}
 
 		if (!item.getItem().isAvailableTo(player)) {
-			equipment.equip(null, itemSlot);
+			equipment.unequip(itemSlot);
 			return;
 		}
 
@@ -358,7 +358,7 @@ public class CharacterServiceImpl implements CharacterService {
 		var slots = slotGroup.getSlots();
 
 		for (var slot : slots) {
-			player.equip(null, slot);
+			player.unequip(slot);
 		}
 
 		if (slotGroup == ItemSlotGroup.WEAPONS && items.size() == 1) {
@@ -425,7 +425,7 @@ public class CharacterServiceImpl implements CharacterService {
 		}
 
 		if (item.getItem() == otherItem.getItem() && item.isUnique()) {
-			player.equip(null, otherSlot);
+			player.unequip(otherSlot);
 		}
 	}
 

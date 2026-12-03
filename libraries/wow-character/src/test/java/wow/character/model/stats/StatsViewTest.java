@@ -123,8 +123,8 @@ class StatsViewTest extends WowCharacterSpringTest {
 		player.equip(head);
 		player.equip(shoulder);
 
-		player.equip(null, HEAD);
-		player.equip(null, SHOULDER);
+		player.unequip(HEAD);
+		player.unequip(SHOULDER);
 
 		var actual = statsView.attributeList();
 		var expected = List.of(

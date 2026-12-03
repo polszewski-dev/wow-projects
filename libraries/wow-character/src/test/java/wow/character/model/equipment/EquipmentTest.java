@@ -102,11 +102,11 @@ class EquipmentTest extends WowCharacterSpringTest {
 
 		resetEvents();
 
-		equipment.equip(null, SHOULDER);
-		equipment.equip(null, CHEST);
-		equipment.equip(null, HANDS);
-		equipment.equip(null, LEGS);
-		equipment.equip(null, FEET);
+		equipment.unequip(SHOULDER);
+		equipment.unequip(CHEST);
+		equipment.unequip(HANDS);
+		equipment.unequip(LEGS);
+		equipment.unequip(FEET);
 
 		assertEvents(
 				new ItemStatsRemoved(shoulder),
@@ -148,7 +148,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 
 		resetEvents();
 
-		equipment.equip(null, SHOULDER);
+		equipment.unequip(SHOULDER);
 
 		assertEvents(
 				new ItemStatsRemoved(shoulder),
@@ -170,7 +170,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		equipment.equip(offHand);
 		resetEvents();
 
-		equipment.equip(null, OFF_HAND);
+		equipment.unequip(OFF_HAND);
 
 		assertEvents(
 				new ItemStatsRemoved(offHand)
@@ -191,7 +191,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		equipment.equip(shoulder);
 		resetEvents();
 
-		equipment.equip(null, SHOULDER);
+		equipment.unequip(SHOULDER);
 
 		assertEvents(
 				new ItemStatsRemoved(shoulder)
@@ -234,7 +234,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 
 		resetEvents();
 
-		equipment.equip(null, SHOULDER);
+		equipment.unequip(SHOULDER);
 
 		assertEvents(
 				new ItemStatsRemoved(shoulder),
@@ -278,7 +278,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 
 		resetEvents();
 
-		equipment.equip(null, SHOULDER);
+		equipment.unequip(SHOULDER);
 
 		assertEvents(
 				new ItemStatsRemoved(shoulder),
@@ -339,7 +339,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 
 		resetEvents();
 
-		equipment.equip(null, HEAD);
+		equipment.unequip(HEAD);
 
 		assertEvents(
 				new ItemStatsRemoved(head),
@@ -397,7 +397,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 
 		resetEvents();
 
-		equipment.equip(null, HEAD);
+		equipment.unequip(HEAD);
 
 		assertEvents(
 				new ItemStatsRemoved(head),
@@ -534,7 +534,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		shoulder.insertGem(0, blueGem);
 		shoulder.insertGem(1, yellowGem);
 
-		equipment.equip(null, SHOULDER);
+		equipment.unequip(SHOULDER);
 
 		resetEvents();
 
@@ -554,7 +554,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		shoulder.insertGem(0, yellowGem);
 		shoulder.insertGem(1, yellowGem);
 
-		equipment.equip(null, SHOULDER);
+		equipment.unequip(SHOULDER);
 
 		resetEvents();
 
@@ -577,7 +577,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		shoulder.insertGem(0, blueGem);
 		shoulder.insertGem(1, yellowGem);
 
-		equipment.equip(null, SHOULDER);
+		equipment.unequip(SHOULDER);
 
 		resetEvents();
 
@@ -603,7 +603,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		shoulder.insertGem(0, yellowGem);
 		shoulder.insertGem(1, yellowGem);
 
-		equipment.equip(null, SHOULDER);
+		equipment.unequip(SHOULDER);
 
 		resetEvents();
 
@@ -627,7 +627,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		shoulder.insertGem(0, blueGem);
 		shoulder.insertGem(1, yellowGem);
 
-		equipment.equip(null, HEAD);
+		equipment.unequip(HEAD);
 
 		resetEvents();
 
@@ -651,7 +651,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		shoulder.insertGem(0, yellowGem);
 		shoulder.insertGem(1, yellowGem);
 
-		equipment.equip(null, HEAD);
+		equipment.unequip(HEAD);
 
 		resetEvents();
 
@@ -684,7 +684,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 
 		resetEvents();
 
-		equipment.equip(null, HEAD);
+		equipment.unequip(HEAD);
 
 		assertEvents(
 				new ItemStatsRemoved(head),

@@ -62,7 +62,7 @@ class UpgradeServiceTest extends ServiceTest {
 			"RANGED, 	36",
 	})
 	void findUpgradesChest(ItemSlot itemSlot, int expectedResultSize) {
-		player.equip(null, itemSlot);
+		player.unequip(itemSlot);
 
 		var slotGroup = ItemSlotGroup.getGroup(itemSlot).orElseThrow();
 		var upgrades = underTest.findUpgrades(player, slotGroup, ITEM_FILTER, ITEM_LEVEL_FILTER, GEM_FILTER, ENCHANT_NAMES, MAX_UPGRADES);
@@ -72,8 +72,8 @@ class UpgradeServiceTest extends ServiceTest {
 
 	@Test
 	void findUpgradesRings() {
-		player.equip(null, FINGER_1);
-		player.equip(null, FINGER_2);
+		player.unequip(FINGER_1);
+		player.unequip(FINGER_2);
 
 		var upgrades = underTest.findUpgrades(player, ItemSlotGroup.FINGERS, ITEM_FILTER, ITEM_LEVEL_FILTER, GEM_FILTER, ENCHANT_NAMES, MAX_UPGRADES);
 
@@ -82,8 +82,8 @@ class UpgradeServiceTest extends ServiceTest {
 
 	@Test
 	void findUpgradesTrinkets() {
-		player.equip(null, TRINKET_1);
-		player.equip(null, TRINKET_2);
+		player.unequip(TRINKET_1);
+		player.unequip(TRINKET_2);
 
 		var upgrades = underTest.findUpgrades(player, ItemSlotGroup.TRINKETS, ITEM_FILTER, ITEM_LEVEL_FILTER, GEM_FILTER, ENCHANT_NAMES, MAX_UPGRADES);
 
@@ -92,8 +92,8 @@ class UpgradeServiceTest extends ServiceTest {
 
 	@Test
 	void findUpgradesWeapons() {
-		player.equip(null, MAIN_HAND);
-		player.equip(null, OFF_HAND);
+		player.unequip(MAIN_HAND);
+		player.unequip(OFF_HAND);
 
 		var upgrades = underTest.findUpgrades(player, ItemSlotGroup.WEAPONS, ITEM_FILTER, ITEM_LEVEL_FILTER, GEM_FILTER, ENCHANT_NAMES, MAX_UPGRADES);
 
