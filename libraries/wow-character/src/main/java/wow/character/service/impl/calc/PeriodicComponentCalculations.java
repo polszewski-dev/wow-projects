@@ -23,14 +23,14 @@ public class PeriodicComponentCalculations extends ComponentCalculations {
 	}
 
 	private static PeriodicSpellComponentSnapshot getPeriodicComponentSnapshot(Character caster, Spell spell, Character target, ChangeHealthPeriodically command, PowerType powerType) {
-		var spellStats = caster.forPeriodicSpellResolution(spell, target, powerType, command);
+		var spellStats  = caster.forPeriodicSpellResolution(spell, target, powerType, command);
 		var targetStats = target.forSpellTarget(spell, powerType, command);
 
-		var amount = getSpellAmount(spellStats, targetStats);
+		var amount    = getSpellAmount(spellStats, targetStats);
 		var amountPct = getSpellAmountPct(spellStats, targetStats);
-		var power = (int) spellStats.getPower();
-		var powerPct = spellStats.getPowerPct();
-		var coeff = getPowerCoefficient(command.coefficient(), spellStats);
+		var power     = (int) spellStats.getPower();
+		var powerPct  = spellStats.getPowerPct();
+		var coeff     = getPowerCoefficient(command.coefficient(), spellStats);
 
 		var snapshot = new PeriodicSpellComponentSnapshot(command);
 

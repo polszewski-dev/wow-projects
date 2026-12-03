@@ -4,6 +4,7 @@ import wow.character.model.character.Character;
 import wow.character.model.snapshot.SpellCostSnapshot;
 import wow.character.model.stats.CasterStatsView;
 import wow.commons.model.spell.Ability;
+import wow.commons.model.spell.Cost;
 
 /**
  * User: POlszewski
@@ -15,10 +16,11 @@ public class CostCalculations extends Calculations {
 			return null;
 		}
 
-		var costStats = caster.forSpell(ability, target);
-		var costUnreduced = getCost(caster, ability, costStats);
-		var cost = (int)(costUnreduced * (1 - costStats.getCostReductionPct() / 100));
-		var cooldown = getCooldown(ability, costStats);
+		var costStats        = caster.forSpell(ability, target);
+		var costUnreduced    = getCost(caster, ability, costStats);
+		var costReductionPct = costStats.getCostReductionPct();
+		var cost             = (int)(costUnreduced * (1 - costReductionPct / 100));
+		var cooldown         = getCooldown(ability, costStats);
 
 		var snapshot = new SpellCostSnapshot();
 
@@ -31,34 +33,40 @@ public class CostCalculations extends Calculations {
 	}
 
 	private static int getCost(Character caster, Ability ability, CasterStatsView costStats) {
-		var cost = ability.getCost();
+		var abilityCost  = ability.getCost();
+		var resourceType = abilityCost.resourceType();
+		var baseCost     = getBaseCost(caster, costStats, abilityCost);
+		var cost         = costStats.getCost(resourceType);
+		var costPct      = costStats.getCostPct(resourceType);
+
+		return (int) addAndMultiplyByPct(baseCost, cost, costPct);
+	}
+
+	private static double getBaseCost(Character caster, CasterStatsView costStats, Cost cost) {
 		var result = (double) cost.amount();
 
 		if (!cost.baseStatPct().isZero()) {
-			var baseStatValue = caster.getBaseStatValue(cost.resourceType());
-			var pct = cost.baseStatPct().getCoefficient();
+			var resourceType  = cost.resourceType();
+			var baseStatValue = caster.getBaseStatValue(resourceType);
+			var baseStatPct   = cost.baseStatPct().value();
 
-			result += baseStatValue * pct;
+			result += baseStatValue * baseStatPct / 100.0;
 		}
 
 		if (!cost.coefficient().value().isZero()) {
-			var coeff = cost.coefficient().value().getCoefficient();
-			var power = costStats.getPower();
+			var coeffPct = cost.coefficient().value().value();
+			var power    = costStats.getPower();
 
-			result += power * coeff;
+			result += power * coeffPct / 100.0;
 		}
 
-		return (int) addAndMultiplyByPct(
-				result,
-				costStats.getCost(cost.resourceType()),
-				costStats.getCostPct(cost.resourceType())
-		);
+		return result;
 	}
 
 	private static double getCooldown(Ability ability, CasterStatsView costStats) {
 		var spellCooldown = ability.getCooldown().getSeconds();
-		var cooldown = costStats.getCooldown();
-		var cooldownPct = costStats.getCooldownPct();
+		var cooldown      = costStats.getCooldown();
+		var cooldownPct   = costStats.getCooldownPct();
 
 		return addAndMultiplyByPct(spellCooldown, cooldown, cooldownPct);
 	}

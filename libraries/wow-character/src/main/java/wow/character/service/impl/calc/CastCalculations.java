@@ -19,7 +19,7 @@ public class CastCalculations extends Calculations {
 
 		var hastePct = getHastePct(caster, castStats);
 		var castTime = getCastTime(ability, castStats, hastePct);
-		var gcd = getGcd(hastePct);
+		var gcd      = getGcd(hastePct);
 
 		var snapshot = new SpellCastSnapshot();
 
@@ -31,34 +31,34 @@ public class CastCalculations extends Calculations {
 	}
 
 	private static double getCastTime(Ability ability, CasterStatsView castStats, double hastePct) {
-		var modifiedCastTime = addAndMultiplyByPct(
-				ability.getCastTime().getSeconds(),
-				castStats.getCastTime(),
-				castStats.getCastTimePct()
-		);
+		var baseCastTime = ability.getCastTime().getSeconds();
+		var castTime     = castStats.getCastTime();
+		var castTimePct  = castStats.getCastTimePct();
 
-		return getActualCastTime(modifiedCastTime, hastePct);
+		var castTimeBeforeHaste = addAndMultiplyByPct(baseCastTime, castTime, castTimePct);
+
+		return getActualCastTime(castTimeBeforeHaste, hastePct);
 	}
 
 	private static double getGcd(double hastePct) {
-		var gcd = GCD.getSeconds();
+		var gcd    = GCD.getSeconds();
 		var minGcd = MIN_GCD.getSeconds();
 
-		return max(getActualCastTime(gcd, hastePct), minGcd);
+		var gcdAfterHaste = getActualCastTime(gcd, hastePct);
+
+		return max(gcdAfterHaste, minGcd);
 	}
 
 	static double getActualCastTime(double baseCastTime, double hastePct) {
 		return baseCastTime / (1 + hastePct / 100);
 	}
 
-	static double getHastePct(Character caster, CasterStatsView durationStats) {
-		return getHastePct(caster, durationStats.getHastePct(), durationStats.getHasteRating());
-	}
+	static double getHastePct(Character caster, CasterStatsView castStats) {
+		var cr                      = caster.getCombatRatingInfo();
+		var hastePct                = castStats.getHastePct();
+		var hasteRating             = castStats.getHasteRating();
+		var hasteRatingPerHastePct  = cr.spellHaste();
 
-	static double getHastePct(Character caster, double hastePct, double hasteRating) {
-		var cr = caster.getCombatRatingInfo();
-		var ratingHastePct = hasteRating / cr.getSpellHaste();
-
-		return hastePct + ratingHastePct;
+		return hastePct + hasteRating / hasteRatingPerHastePct;
 	}
 }

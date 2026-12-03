@@ -15,10 +15,10 @@ public class SummonCalculations extends Calculations {
 			return baseDuration;
 		}
 
-		var durationStats = caster.forSpellSummonDuration(spell, null);
+		var durationStats       = caster.forSpellSummonDuration(spell, null);
 		var baseDurationSeconds = baseDuration.getSeconds();
-		var duration = durationStats.getDuration();
-		var durationPct = durationStats.getDurationPct();
+		var duration            = durationStats.getDuration();
+		var durationPct         = durationStats.getDurationPct();
 
 		var result = addAndMultiplyByPct(baseDurationSeconds, duration, durationPct);
 

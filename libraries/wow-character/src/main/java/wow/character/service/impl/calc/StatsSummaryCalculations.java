@@ -26,37 +26,37 @@ import static wow.commons.model.spell.SpellSchool.magicSpellSchoolsStream;
 public class StatsSummaryCalculations extends Calculations {
 	public static StatSummary getStatSummary(Character character) {
 		var baseStatsSnapshot = getBaseStatsSnapshot(character);
-		var regenSnapshot = getRegenSnapshot(character);
+		var regenSnapshot     = getRegenSnapshot(character);
 
-		var levelDifference = 3;
+		var levelDifference   = 3;
 
-		var casterStats = character.forAnySpell();
+		var casterStats       = character.forAnySpell();
 
-		var strength = baseStatsSnapshot.getStrength();
-		var agility = baseStatsSnapshot.getAgility();
-		var stamina = baseStatsSnapshot.getStamina();
+		var strength  = baseStatsSnapshot.getStrength();
+		var agility   = baseStatsSnapshot.getAgility();
+		var stamina   = baseStatsSnapshot.getStamina();
 		var intellect = baseStatsSnapshot.getIntellect();
-		var spirit = baseStatsSnapshot.getSpirit();
+		var spirit    = baseStatsSnapshot.getSpirit();
 		var maxHealth = baseStatsSnapshot.getMaxHealth();
-		var maxMana = baseStatsSnapshot.getMaxMana();
+		var maxMana   = baseStatsSnapshot.getMaxMana();
 
-		var spellPower = (int) casterStats.getPower();
-		var spellDamage = getSpellDamage(character);
-		var spellDamageBySchool = getSpellDamageBySchool(character);
+		var spellPower             = (int) casterStats.getPower();
+		var spellDamage            = getSpellDamage(character);
+		var spellDamageBySchool    = getSpellDamageBySchool(character);
 		var spellDamagePctBySchool = getSpellDamagePctBySchool(character);
-		var spellHealing = getSpellHealing(character);
-		var spellHitPctBonus = getSpellHitPctBonus(character, casterStats);
-		var spellHitPct = getSpellHitPct(character, casterStats, levelDifference);
-		var spellCritPct = getSpellCritPct(character, casterStats, 0);
-		var hastePct = getHastePct(character, casterStats);
-		var hitRating = (int) casterStats.getHitRating();
-		var critRating = (int) casterStats.getCritRating();
-		var hasteRating = (int) casterStats.getHasteRating();
+		var spellHealing           = getSpellHealing(character);
+		var spellHitPctBonus       = getSpellHitPctBonus(character, casterStats);
+		var spellHitPct            = getSpellHitPct(character, casterStats, levelDifference);
+		var spellCritPct           = getSpellCritPct(character, casterStats, 0);
+		var hastePct               = getHastePct(character, casterStats);
+		var hitRating              = (int) casterStats.getHitRating();
+		var critRating             = (int) casterStats.getCritRating();
+		var hasteRating            = (int) casterStats.getHasteRating();
 
 		var outOfCombatHealthRegen = regenSnapshot.getOutOfCombatHealthRegen();
-		var inCombatHealthRegen = regenSnapshot.getInCombatHealthRegen();
+		var inCombatHealthRegen    = regenSnapshot.getInCombatHealthRegen();
 		var uninterruptedManaRegen = regenSnapshot.getUninterruptedManaRegen();
-		var interruptedManaRegen = regenSnapshot.getInterruptedManaRegen();
+		var interruptedManaRegen   = regenSnapshot.getInterruptedManaRegen();
 
 		var summary = new StatSummary();
 

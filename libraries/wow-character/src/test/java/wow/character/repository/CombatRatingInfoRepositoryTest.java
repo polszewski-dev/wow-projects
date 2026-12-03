@@ -21,9 +21,9 @@ class CombatRatingInfoRepositoryTest extends WowCharacterSpringTest {
 	void getCombatRatingInfo() {
 		CombatRatingInfo combatRatingInfo = underTest.getCombatRatingInfo(TBC, 70).orElseThrow();
 
-		assertThat(combatRatingInfo.getLevel()).isEqualTo(70);
-		assertThat(combatRatingInfo.getSpellCrit()).isEqualTo(22.07, PRECISION);
-		assertThat(combatRatingInfo.getSpellHit()).isEqualTo(12.62, PRECISION);
-		assertThat(combatRatingInfo.getSpellHaste()).isEqualTo(15.76, PRECISION);
+		assertThat(combatRatingInfo.level()).isEqualTo(70);
+		assertThat(combatRatingInfo.spellCrit()).isEqualTo(22.07, PRECISION);
+		assertThat(combatRatingInfo.spellHit()).isEqualTo(12.62, PRECISION);
+		assertThat(combatRatingInfo.spellHaste()).isEqualTo(15.76, PRECISION);
 	}
 }

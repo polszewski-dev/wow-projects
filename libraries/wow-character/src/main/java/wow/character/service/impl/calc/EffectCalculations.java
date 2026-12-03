@@ -27,7 +27,7 @@ public class EffectCalculations extends Calculations {
 	}
 
 	public static EffectDurationSnapshot getEffectDurationSnapshot(Character caster, Spell spell, Character target, ApplyEffect command) {
-		var durationStats = caster.forSpellEffectDuration(spell, target, command);
+		var durationStats       = caster.forSpellEffectDuration(spell, target, command);
 		var receivedEffectStats = getTargetStats(spell, target, command);
 
 		if (spell instanceof Ability ability && ability.isChanneled()) {
@@ -46,16 +46,16 @@ public class EffectCalculations extends Calculations {
 	private static EffectDurationSnapshot getChanneledEffectDurationSnapshot(Character caster, ApplyEffect command, CasterStatsView durationStats, TargetStatsView receivedEffectStats) {
 		var effect = command.effect();
 
-		var baseDuration = (Duration) command.duration();
+		var baseDuration           = (Duration) command.duration();
 		var baseTickIntervalMillis = effect.getTickInterval().millis();
-		var duration = getEffectDuration(baseDuration, durationStats, receivedEffectStats);
-		var durationMillis = duration.millis();
-		var numTicks = durationMillis / baseTickIntervalMillis;
-		var numTicksNotRounded = (double) durationMillis / baseTickIntervalMillis;
+		var duration               = getEffectDuration(baseDuration, durationStats, receivedEffectStats);
+		var durationMillis         = duration.millis();
+		var numTicks               = durationMillis / baseTickIntervalMillis;
+		var numTicksNotRounded     = (double) durationMillis / baseTickIntervalMillis;
 
-		var hastePct = getHastePct(caster, durationStats);
-		var tickIntervalMillis = (long) getActualCastTime(baseTickIntervalMillis, hastePct);
-		var channelTimeMillis = (long) (tickIntervalMillis * numTicksNotRounded);
+		var hastePct               = getHastePct(caster, durationStats);
+		var tickIntervalMillis     = (long) getActualCastTime(baseTickIntervalMillis, hastePct);
+		var channelTimeMillis      = (long) (tickIntervalMillis * numTicksNotRounded);
 
 		var durationSnapshot = new EffectDurationSnapshot();
 
@@ -67,11 +67,11 @@ public class EffectCalculations extends Calculations {
 	}
 
 	private static EffectDurationSnapshot getPeriodicEffectDurationSnapshot(ApplyEffect command, CasterStatsView durationStats, TargetStatsView receivedEffectStats) {
-		var effect = command.effect();
+		var effect       = command.effect();
 		var baseDuration = (Duration) command.duration();
 		var tickInterval = effect.getTickInterval();
-		var duration = getEffectDuration(baseDuration, durationStats, receivedEffectStats);
-		var numTicks = duration.millis() / tickInterval.millis();
+		var duration     = getEffectDuration(baseDuration, durationStats, receivedEffectStats);
+		var numTicks     = duration.millis() / tickInterval.millis();
 
 		var durationSnapshot = new EffectDurationSnapshot();
 
@@ -84,7 +84,7 @@ public class EffectCalculations extends Calculations {
 
 	private static EffectDurationSnapshot getNonPeriodicEffectDurationSnapshot(ApplyEffect command, CasterStatsView durationStats, TargetStatsView receivedEffectStats) {
 		var baseDuration = command.duration();
-		var duration = baseDuration.isInfinite()
+		var duration     = baseDuration.isInfinite()
 				? baseDuration
 				: getEffectDuration((Duration) baseDuration, durationStats, receivedEffectStats);
 
@@ -99,11 +99,11 @@ public class EffectCalculations extends Calculations {
 
 	private static Duration getEffectDuration(Duration baseDuration, CasterStatsView durationStats, TargetStatsView receivedEffectStats) {
 		var baseDurationSeconds = baseDuration.getSeconds();
-		var duration = durationStats.getDuration();
-		var durationPct = durationStats.getDurationPct();
+		var duration            = durationStats.getDuration();
+		var durationPct         = durationStats.getDurationPct();
 
 		if (receivedEffectStats != null) {
-			duration += receivedEffectStats.getReceivedEffectDuration();
+			duration    += receivedEffectStats.getReceivedEffectDuration();
 			durationPct += receivedEffectStats.getReceivedEffectDurationPct();
 		}
 

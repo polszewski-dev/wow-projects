@@ -14,43 +14,59 @@ import static java.lang.Math.clamp;
 public class ComponentCalculations extends Calculations {
 	static double getSpellCritPct(Character caster, CasterStatsView spellStats, double targetCritTakenPct) {
 		var baseStatInfo = caster.getBaseStatInfo();
-		var cr = caster.getCombatRatingInfo();
+		var cr           = caster.getCombatRatingInfo();
 
-		var intellect = (int) caster.getStatsView().getTotalIntellect();
-		var intCrit = intellect / baseStatInfo.getIntellectPerCritPct();
-		var ratingCrit = spellStats.getCritRating() / cr.getSpellCrit();
-		var baseSpellCritPct = baseStatInfo.getBaseSpellCritPct().value();
-		var pctCrit = baseSpellCritPct + spellStats.getCritPct();
+		var baseSpellCritPct     = baseStatInfo.baseSpellCritPct().value();
+		var intellect            = (int) caster.getStatsView().getTotalIntellect();
+		var intellectPerCritPct  = baseStatInfo.intellectPerCritPct();
+		var critPct              = spellStats.getCritPct();
+		var critRating           = spellStats.getCritRating();
+		var critRatingPerCritPct = cr.spellCrit();
 
-		var totalCrit = intCrit + ratingCrit + pctCrit + targetCritTakenPct;
+		var casterCritPct = baseSpellCritPct + intellect / intellectPerCritPct + critPct + critRating / critRatingPerCritPct;
+		var totalCritPct  = casterCritPct + targetCritTakenPct;
 
-		return clamp(totalCrit, 0, 100);
+		return clamp(totalCritPct, 0, 100);
 	}
 
 	static double getSpellCritCoeff(CasterStatsView spellStats) {
-		var increasedCriticalEffect = spellStats.getCritEffectPct() / 100;
-		var talentIncrease = spellStats.getCritEffectMultiplierPct() / 100;
-		var extraCritCoeff = spellStats.getCritCoeffPct();
+		var critEffectPct           = spellStats.getCritEffectPct() / 100;
+		var critEffectMultiplierPct = spellStats.getCritEffectMultiplierPct() / 100;
+		var critCoeffPct            = spellStats.getCritCoeffPct();
 
-		return 1 + (0.5 + 1.5 * increasedCriticalEffect) * (1 + talentIncrease) + extraCritCoeff;
+		return 1 + (0.5 + 1.5 * critEffectPct) * (1 + critEffectMultiplierPct) + critCoeffPct;
 	}
 
 	static int getSpellAmount(CasterStatsView spellStats, TargetStatsView targetStats) {
-		return (int) (spellStats.getAmount() + targetStats.getAmountTaken());
+		var amount      = spellStats.getAmount();
+		var amountTaken = targetStats.getAmountTaken();
+
+		var totalAmount = amount + amountTaken;
+
+		return (int) totalAmount;
 	}
 
 	static double getSpellAmountPct(CasterStatsView spellStats, TargetStatsView targetStats) {
-		return spellStats.getAmountPct() + spellStats.getEffectPct() + targetStats.getAmountTakenPct();
+		var amountPct      = spellStats.getAmountPct();
+		var effectPct      = spellStats.getEffectPct();
+		var amountTakenPct = targetStats.getAmountTakenPct();
+
+		return amountPct + effectPct + amountTakenPct;
 	}
 
 	static int getSpellPower(CasterStatsView spellStats, TargetStatsView targetStats) {
-		return (int) (spellStats.getPower() + targetStats.getPowerTaken());
+		var power      = spellStats.getPower();
+		var powerTaken = targetStats.getPowerTaken();
+
+		var totalPower = power + powerTaken;
+
+		return (int) totalPower;
 	}
 
 	static double getPowerCoefficient(Coefficient coefficient, CasterStatsView spellStats) {
-		var coeff = coefficient.value().value();
-		var coeffBonus = spellStats.getPowerCoeffPct();
+		var coeffPct      = coefficient.value().value();
+		var coeffBonusPct = spellStats.getPowerCoeffPct();
 
-		return coeff + coeffBonus;
+		return coeffPct + coeffBonusPct;
 	}
 }

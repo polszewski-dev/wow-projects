@@ -35,10 +35,10 @@ public class BaseStatInfoRepositoryImpl implements BaseStatInfoRepository {
 
 	private void addBaseStatInfo(BaseStatInfo baseStatInfo) {
 		var key = new Key(
-				baseStatInfo.getCharacterClassId(),
-				baseStatInfo.getRaceId(),
-				baseStatInfo.getLevel()
+				baseStatInfo.characterClassId(),
+				baseStatInfo.raceId(),
+				baseStatInfo.level()
 		);
-		baseStatInfoByKey.put(baseStatInfo.getGameVersionId(), key, baseStatInfo);
+		baseStatInfoByKey.put(baseStatInfo.gameVersionId(), key, baseStatInfo);
 	}
 }

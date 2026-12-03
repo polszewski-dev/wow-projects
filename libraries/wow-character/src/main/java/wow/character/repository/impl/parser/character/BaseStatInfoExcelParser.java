@@ -53,19 +53,19 @@ public class BaseStatInfoExcelParser extends ExcelParser {
 
 	private void addBase(BaseStatInfo baseStatInfo) {
 		var key = new BaseKey(
-				baseStatInfo.getCharacterClassId(),
-				baseStatInfo.getRaceId(),
-				baseStatInfo.getLevel(),
-				baseStatInfo.getGameVersionId()
+				baseStatInfo.characterClassId(),
+				baseStatInfo.raceId(),
+				baseStatInfo.level(),
+				baseStatInfo.gameVersionId()
 		);
 		bases.put(key, baseStatInfo);
 	}
 
 	private void addIncrement(BaseStatInfo baseStatInfo) {
 		var key = new IncrementKey(
-				baseStatInfo.getCharacterClassId(),
-				baseStatInfo.getLevel(),
-				baseStatInfo.getGameVersionId()
+				baseStatInfo.characterClassId(),
+				baseStatInfo.level(),
+				baseStatInfo.gameVersionId()
 		);
 		increments.put(key, baseStatInfo);
 	}
@@ -74,13 +74,13 @@ public class BaseStatInfoExcelParser extends ExcelParser {
 		var result = new ArrayList<BaseStatInfo>();
 
 		for (var base : bases.values()) {
-			int maxLevel = base.getGameVersion().getLastPhase().getMaxLevel();
+			int maxLevel = base.gameVersion().getLastPhase().getMaxLevel();
 			var current = base;
 
 			result.add(current);
 			
 			for (int level = 2; level <= maxLevel; ++level) {
-				var key = new IncrementKey(current.getCharacterClassId(), level, current.getGameVersionId());
+				var key = new IncrementKey(current.characterClassId(), level, current.gameVersionId());
 				var increment = increments.get(key);
 				current = incrementBy(current, increment);
 				result.add(current);
@@ -92,19 +92,19 @@ public class BaseStatInfoExcelParser extends ExcelParser {
 
 	private BaseStatInfo incrementBy(BaseStatInfo current, BaseStatInfo increment) {
 		return new BaseStatInfo(
-				current.getLevel() + 1,
-				current.getCharacterClass(),
-				current.getRace(),
-				current.getBaseStrength() + increment.getBaseStrength(),
-				current.getBaseAgility() + increment.getBaseAgility(),
-				current.getBaseStamina() + increment.getBaseStamina(),
-				current.getBaseIntellect() + increment.getBaseIntellect(),
-				current.getBaseSpirit() + increment.getBaseSpirit(),
-				current.getBaseHealth() + increment.getBaseHealth(),
-				current.getBaseMana() + increment.getBaseMana(),
-				current.getBaseSpellCritPct(),
-				increment.getIntellectPerCritPct(),
-				current.getGameVersion()
+				current.level() + 1,
+				current.characterClass(),
+				current.race(),
+				current.baseStrength() + increment.baseStrength(),
+				current.baseAgility() + increment.baseAgility(),
+				current.baseStamina() + increment.baseStamina(),
+				current.baseIntellect() + increment.baseIntellect(),
+				current.baseSpirit() + increment.baseSpirit(),
+				current.baseHealth() + increment.baseHealth(),
+				current.baseMana() + increment.baseMana(),
+				current.baseSpellCritPct(),
+				increment.intellectPerCritPct(),
+				current.gameVersion()
 		);
 	}
 }

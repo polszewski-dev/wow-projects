@@ -53,14 +53,14 @@ class BaseStatInfoRepositoryTest extends WowCharacterSpringTest {
 	) {
 		var baseStatInfo = underTest.getBaseStatInfo(gameVersionId, characterClassId, raceId, level).orElseThrow();
 
-		assertThat(baseStatInfo.getBaseStrength()).isEqualTo(baseStrength);
-		assertThat(baseStatInfo.getBaseAgility()).isEqualTo(baseAgility);
-		assertThat(baseStatInfo.getBaseStamina()).isEqualTo(baseStamina);
-		assertThat(baseStatInfo.getBaseIntellect()).isEqualTo(baseIntellect);
-		assertThat(baseStatInfo.getBaseSpirit()).isEqualTo(baseSpirit);
-		assertThat(baseStatInfo.getBaseHealth()).isEqualTo(baseHealth);
-		assertThat(baseStatInfo.getBaseMana()).isEqualTo(baseMana);
-		assertThat(baseStatInfo.getBaseSpellCritPct().value()).isEqualTo(baseSpellCrit, PRECISION);
-		assertThat(baseStatInfo.getIntellectPerCritPct()).isEqualTo(intellectPerCritPct, PRECISION);
+		assertThat(baseStatInfo.baseStrength()).isEqualTo(baseStrength);
+		assertThat(baseStatInfo.baseAgility()).isEqualTo(baseAgility);
+		assertThat(baseStatInfo.baseStamina()).isEqualTo(baseStamina);
+		assertThat(baseStatInfo.baseIntellect()).isEqualTo(baseIntellect);
+		assertThat(baseStatInfo.baseSpirit()).isEqualTo(baseSpirit);
+		assertThat(baseStatInfo.baseHealth()).isEqualTo(baseHealth);
+		assertThat(baseStatInfo.baseMana()).isEqualTo(baseMana);
+		assertThat(baseStatInfo.baseSpellCritPct().value()).isEqualTo(baseSpellCrit, PRECISION);
+		assertThat(baseStatInfo.intellectPerCritPct()).isEqualTo(intellectPerCritPct, PRECISION);
 	}
 }

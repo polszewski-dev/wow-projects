@@ -143,27 +143,27 @@ public class StatsViewImpl implements StatsView, AttributeScalingParams {
 
 	@Override
 	public double getTotalStrength() {
-		return getPrimaryStat(BaseStatInfo::getBaseStrength, getStrength(), getStrengthPct());
+		return getPrimaryStat(BaseStatInfo::baseStrength, getStrength(), getStrengthPct());
 	}
 
 	@Override
 	public double getTotalAgility() {
-		return getPrimaryStat(BaseStatInfo::getBaseAgility, getAgility(), getAgilityPct());
+		return getPrimaryStat(BaseStatInfo::baseAgility, getAgility(), getAgilityPct());
 	}
 
 	@Override
 	public double getTotalStamina() {
-		return getPrimaryStat(BaseStatInfo::getBaseStamina, getStamina(), getStaminaPct());
+		return getPrimaryStat(BaseStatInfo::baseStamina, getStamina(), getStaminaPct());
 	}
 
 	@Override
 	public double getTotalIntellect() {
-		return getPrimaryStat(BaseStatInfo::getBaseIntellect, getIntellect(), getIntellectPct());
+		return getPrimaryStat(BaseStatInfo::baseIntellect, getIntellect(), getIntellectPct());
 	}
 
 	@Override
 	public double getTotalSpirit() {
-		return getPrimaryStat(BaseStatInfo::getBaseSpirit, getSpirit(), getSpiritPct());
+		return getPrimaryStat(BaseStatInfo::baseSpirit, getSpirit(), getSpiritPct());
 	}
 
 	private double getPrimaryStat(ToDoubleFunction<BaseStatInfo> base, double bonus, double bonusPct) {

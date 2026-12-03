@@ -12,7 +12,7 @@ import static java.lang.Math.clamp;
  */
 public class HitCalculations extends Calculations {
 	public static double getSpellHitPct(Character caster, Spell spell, Character target) {
-		var hitStats = caster.forSpell(spell, target);
+		var hitStats        = caster.forSpell(spell, target);
 		var levelDifference = Character.getLevelDifference(caster, target);
 
 		return getSpellHitPct(caster, hitStats, levelDifference);
@@ -21,18 +21,19 @@ public class HitCalculations extends Calculations {
 	static double getSpellHitPct(Character caster, CasterStatsView hitStats, int levelDifference) {
 		var totalHit = getSpellHitPctBonus(caster, hitStats);
 
-		var gameVersion = caster.getGameVersion();
+		var gameVersion           = caster.getGameVersion();
 		var baseSpellHitChancePct = gameVersion.getBaseSpellHitChancePct(levelDifference);
-		var maxSpellHitChancePct = gameVersion.getMaxPveSpellHitChancePct();
+		var maxSpellHitChancePct  = gameVersion.getMaxPveSpellHitChancePct();
 
 		return clamp(baseSpellHitChancePct + totalHit, 0, maxSpellHitChancePct);
 	}
 
 	static double getSpellHitPctBonus(Character caster, CasterStatsView hitStats) {
-		var cr = caster.getCombatRatingInfo();
-		var ratingHit = hitStats.getHitRating() / cr.getSpellHit();
-		var pctHit = hitStats.getHitPct();
+		var cr                 = caster.getCombatRatingInfo();
+		var hitPct             = hitStats.getHitPct();
+		var hitRating          = hitStats.getHitRating();
+		var hitRatingPerHitPct = cr.spellHit();
 
-		return ratingHit + pctHit;
+		return hitPct + hitRating / hitRatingPerHitPct;
 	}
 }

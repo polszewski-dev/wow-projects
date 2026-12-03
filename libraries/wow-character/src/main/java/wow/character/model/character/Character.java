@@ -98,8 +98,8 @@ public interface Character extends CharacterInfo {
 
 	default double getBaseStatValue(ResourceType resourceType) {
 		return switch (resourceType) {
-			case HEALTH -> getBaseStatInfo().getBaseHealth();
-			case MANA -> getBaseStatInfo().getBaseMana();
+			case HEALTH -> getBaseStatInfo().baseHealth();
+			case MANA -> getBaseStatInfo().baseMana();
 			default -> throw new IllegalArgumentException("Unhandled resource: " + resourceType);
 		};
 	}

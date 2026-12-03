@@ -25,20 +25,20 @@ public class DirectComponentCalculations extends ComponentCalculations {
 	}
 
 	private static DirectSpellComponentSnapshot getDirectSpellComponentSnapshot(Character caster, Spell spell, Character target, ChangeHealthDirectly command, PowerType powerType) {
-		var spellStats = caster.forDirectSpellResolution(spell, target, powerType, command);
+		var spellStats  = caster.forDirectSpellResolution(spell, target, powerType, command);
 		var targetStats = target.forSpellTarget(spell, powerType, command);
 
 		return getDirectSpellComponentSnapshot(caster, command, spellStats, targetStats);
 	}
 
 	private static DirectSpellComponentSnapshot getDirectSpellComponentSnapshot(Character caster, ChangeHealthDirectly command, CasterStatsView spellStats, TargetStatsView targetStats) {
-		var critPct = getSpellCritPct(caster, spellStats, targetStats.getCritTakenPct());
+		var critPct   = getSpellCritPct(caster, spellStats, targetStats.getCritTakenPct());
 		var critCoeff = getSpellCritCoeff(spellStats);
-		var amount = getSpellAmount(spellStats, targetStats);
+		var amount    = getSpellAmount(spellStats, targetStats);
 		var amountPct = getSpellAmountPct(spellStats, targetStats);
-		var power = getSpellPower(spellStats, targetStats);
-		var powerPct = spellStats.getPowerPct();
-		var coeff = getPowerCoefficient(command.coefficient(), spellStats);
+		var power     = getSpellPower(spellStats, targetStats);
+		var powerPct  = spellStats.getPowerPct();
+		var coeff     = getPowerCoefficient(command.coefficient(), spellStats);
 
 		var snapshot = new DirectSpellComponentSnapshot(command);
 

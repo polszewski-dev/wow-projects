@@ -57,8 +57,8 @@ public class CombatRatingInfoRepositoryImpl implements CombatRatingInfoRepositor
 
 	private void addCombatRatingInfo(CombatRatingInfo combatRatingInfo) {
 		combatRatingInfoByLevel.put(
-				combatRatingInfo.getGameVersion().getGameVersionId(),
-				combatRatingInfo.getLevel(),
+				combatRatingInfo.gameVersionId(),
+				combatRatingInfo.level(),
 				combatRatingInfo
 		);
 	}

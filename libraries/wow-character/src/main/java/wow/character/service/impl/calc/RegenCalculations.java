@@ -13,21 +13,21 @@ public class RegenCalculations extends Calculations {
 	public static RegenSnapshot getRegenSnapshot(Character character) {
 		var regenStats = character.getStatsView();
 
-		var spiritBasedRegen = getSpiritBasedRegen(character);
-		var manaRegenPct = regenStats.getManaRegenPct();
-		var mp5 = regenStats.getMp5();
+		var spiritBasedRegen     = getSpiritBasedRegen(character);
+		var manaRegenPct         = regenStats.getManaRegenPct();
+		var mp5                  = regenStats.getMp5();
 		var inCombatManaRegenPct = clamp(regenStats.getInCombatManaRegenPct(), 0, 100);
 
 		var uninterruptedManaRegen = (spiritBasedRegen + mp5) * (1 + manaRegenPct / 100);
-		var interruptedManaRegen = (spiritBasedRegen * inCombatManaRegenPct / 100 + mp5) * (1 + manaRegenPct / 100);
+		var interruptedManaRegen   = (spiritBasedRegen * inCombatManaRegenPct / 100 + mp5) * (1 + manaRegenPct / 100);
 
-		var baseHealthRegen = 0;
-		var healthRegenPct = regenStats.getHealthRegenPct();
-		var hp5 = regenStats.getHp5();
+		var baseHealthRegen        = 0;
+		var healthRegenPct         = regenStats.getHealthRegenPct();
+		var hp5                    = regenStats.getHp5();
 		var inCombatHealthRegenPct = clamp(regenStats.getInCombatHealthRegenPct(), 0, 100);
 
 		var outOfCombatHealthRegen = (baseHealthRegen + hp5) * (1 + healthRegenPct / 100);
-		var inCombatHealthRegen = (baseHealthRegen * inCombatHealthRegenPct / 100 + hp5) * (1 + healthRegenPct / 100);
+		var inCombatHealthRegen    = (baseHealthRegen * inCombatHealthRegenPct / 100 + hp5) * (1 + healthRegenPct / 100);
 
 		var snapshot = new RegenSnapshot();
 
@@ -43,14 +43,14 @@ public class RegenCalculations extends Calculations {
 	private static int getSpiritBasedRegen(Character character) {
 		var baseStats = character.getStatsView();
 		var intellect = baseStats.getTotalIntellect();
-		var spirit = baseStats.getTotalSpirit();
+		var spirit    = baseStats.getTotalSpirit();
 		var baseRegen = getBaseManaRegen(character);
 
 		return (int) ceil(5 * (0.001 + sqrt(intellect) * spirit * baseRegen));
 	}
 
 	private static double getBaseManaRegen(Character character) {
-		int level = character.getLevel();
+		int level    = character.getLevel();
 		int maxLevel = BASE_MANA_REGEN_PER_LEVEL.length - 1;
 
 		if (level > maxLevel) {
