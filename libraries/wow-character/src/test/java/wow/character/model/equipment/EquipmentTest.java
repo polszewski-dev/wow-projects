@@ -208,7 +208,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 				new ItemStatsAdded(shoulder),
 				new GemStatsAdded(blueGem),
 				new GemStatsAdded(yellowGem),
-				new SocketBonusAdded(shoulderSocketBonus)
+				new SocketBonusAdded(shoulder)
 		);
 	}
 
@@ -222,7 +222,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 				new ItemStatsAdded(shoulder),
 				new GemStatsAdded(blueGem),
 				new GemStatsAdded(yellowGem),
-				new SocketBonusAdded(shoulderSocketBonus)
+				new SocketBonusAdded(shoulder)
 		);
 	}
 
@@ -239,7 +239,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		assertEvents(
 				new ItemStatsRemoved(shoulder),
 				new GemStatsRemoved(blueGem),
-				new SocketBonusRemoved(shoulderSocketBonus),
+				new SocketBonusRemoved(shoulder),
 				new GemStatsRemoved(yellowGem)
 		);
 	}
@@ -303,7 +303,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 				new ItemStatsAdded(head),
 				new GemStatsAdded(blueGem),
 				new GemStatsAdded(metaGem),
-				new SocketBonusAdded(headSocketBonus)
+				new SocketBonusAdded(head)
 		);
 	}
 
@@ -323,7 +323,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 				new ItemStatsAdded(head),
 				new GemStatsAdded(blueGem),
 				new GemStatsAdded(metaGem),
-				new SocketBonusAdded(headSocketBonus)
+				new SocketBonusAdded(head)
 		);
 	}
 
@@ -344,7 +344,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		assertEvents(
 				new ItemStatsRemoved(head),
 				new GemStatsRemoved(metaGem),
-				new SocketBonusRemoved(headSocketBonus),
+				new SocketBonusRemoved(head),
 				new GemStatsRemoved(blueGem)
 		);
 	}
@@ -436,9 +436,9 @@ class EquipmentTest extends WowCharacterSpringTest {
 				new GemStatsAdded(yellowGem),
 				new GemStatsRemoved(redGem),
 				new GemStatsAdded(blueGem),
-				new SocketBonusAdded(shoulderSocketBonus),
+				new SocketBonusAdded(shoulder),
 				new GemStatsAdded(metaGem),
-				new SocketBonusAdded(headSocketBonus)
+				new SocketBonusAdded(head)
 		);
 	}
 
@@ -459,11 +459,11 @@ class EquipmentTest extends WowCharacterSpringTest {
 		assertEvents(
 				new ItemStatsRemoved(head),
 				new GemStatsRemoved(metaGem),
-				new SocketBonusRemoved(headSocketBonus),
+				new SocketBonusRemoved(head),
 				new GemStatsRemoved(blueGem),
 				new ItemStatsRemoved(shoulder),
 				new GemStatsRemoved(blueGem),
-				new SocketBonusRemoved(shoulderSocketBonus),
+				new SocketBonusRemoved(shoulder),
 				new GemStatsRemoved(yellowGem)
 		);
 	}
@@ -503,7 +503,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 
 		assertEvents(
 				new GemStatsRemoved(blueGem),
-				new SocketBonusRemoved(shoulderSocketBonus),
+				new SocketBonusRemoved(shoulder),
 				new GemStatsAdded(yellowGem)
 		);
 
@@ -514,7 +514,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		assertEvents(
 				new GemStatsRemoved(yellowGem),
 				new GemStatsAdded(blueGem),
-				new SocketBonusAdded(shoulderSocketBonus)
+				new SocketBonusAdded(shoulder)
 		);
 
 		resetEvents();
@@ -523,7 +523,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 
 		assertEvents(
 				new GemStatsRemoved(blueGem),
-				new SocketBonusRemoved(shoulderSocketBonus),
+				new SocketBonusRemoved(shoulder),
 				new GemStatsAdded(yellowGem)
 		);
 	}
@@ -544,7 +544,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 				new ItemStatsAdded(shoulder),
 				new GemStatsAdded(blueGem),
 				new GemStatsAdded(yellowGem),
-				new SocketBonusAdded(shoulderSocketBonus)
+				new SocketBonusAdded(shoulder)
 		);
 	}
 
@@ -587,9 +587,9 @@ class EquipmentTest extends WowCharacterSpringTest {
 				new ItemStatsAdded(shoulder),
 				new GemStatsAdded(blueGem),
 				new GemStatsAdded(metaGem),
-				new SocketBonusAdded(headSocketBonus),
+				new SocketBonusAdded(head),
 				new GemStatsAdded(yellowGem),
-				new SocketBonusAdded(shoulderSocketBonus)
+				new SocketBonusAdded(shoulder)
 		);
 	}
 
@@ -637,7 +637,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 				new ItemStatsAdded(head),
 				new GemStatsAdded(blueGem),
 				new GemStatsAdded(metaGem),
-				new SocketBonusAdded(headSocketBonus)
+				new SocketBonusAdded(head)
 		);
 	}
 
@@ -679,7 +679,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 				new ItemStatsAdded(head),
 				new GemStatsAdded(blueGem),
 				new GemStatsAdded(meta),
-				new SocketBonusAdded(head.getSocketBonus())
+				new SocketBonusAdded(head)
 		);
 
 		resetEvents();
@@ -689,7 +689,7 @@ class EquipmentTest extends WowCharacterSpringTest {
 		assertEvents(
 				new ItemStatsRemoved(head),
 				new GemStatsRemoved(blueGem),
-				new SocketBonusRemoved(head.getSocketBonus()),
+				new SocketBonusRemoved(head),
 				new GemStatsRemoved(meta)
 		);
 	}

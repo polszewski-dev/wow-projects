@@ -36,9 +36,17 @@ public interface TestEvent {
 
 	record GemStatsRemoved(Gem gem) implements TestEvent {}
 
-	record SocketBonusAdded(Effect socketBonus) implements TestEvent {}
+	record SocketBonusAdded(Effect socketBonus) implements TestEvent {
+		public SocketBonusAdded(EquippableItem item) {
+			this(item.getSocketBonus());
+		}
+	}
 
-	record SocketBonusRemoved(Effect socketBonus) implements TestEvent {}
+	record SocketBonusRemoved(Effect socketBonus) implements TestEvent {
+		public SocketBonusRemoved(EquippableItem item) {
+			this(item.getSocketBonus());
+		}
+	}
 
 	record TalentEnabled(Talent talent) implements TestEvent {}
 
