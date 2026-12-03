@@ -42,9 +42,9 @@ public class PlayerProfileServiceImpl implements PlayerProfileService {
 
 		var playerProfile = new PlayerProfile(
 				profileId.toString(),
-				playerProfileInfo.getProfileName(),
-				playerProfileInfo.getCharacterClassId(),
-				playerProfileInfo.getRaceId(),
+				playerProfileInfo.profileName(),
+				playerProfileInfo.characterClassId(),
+				playerProfileInfo.raceId(),
 				LocalDateTime.now(),
 				getDefaultPlayerId(profileId).toString()
 		);

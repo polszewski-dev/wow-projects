@@ -165,10 +165,6 @@ public interface Character extends CharacterInfo {
 		getEquipment().equip(slotGroup, itemOption);
 	}
 
-	default void unequip(ItemSlotGroup slotGroup) {
-		getEquipment().unequip(slotGroup);
-	}
-
 	default void setEquipment(Equipment equipment) {
 		getEquipment().setEquipment(equipment);
 	}

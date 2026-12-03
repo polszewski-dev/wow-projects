@@ -49,7 +49,7 @@ public class EventBus {
 		fireSpellResistedEvent(target, spell, parentContext);
 	}
 
-	public void costPaid(Ability ability, Cost cost, SpellCastContext parentContext) {
+	public void costPaid(Ability ability, Cost cost) {
 		var actualAmount = cost.amount();
 
 		if (actualAmount > 0) {

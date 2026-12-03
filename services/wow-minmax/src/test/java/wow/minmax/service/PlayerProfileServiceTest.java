@@ -32,7 +32,7 @@ class PlayerProfileServiceTest extends ServiceTest {
 		var profiles = underTest.getPlayerProfileInfos();
 
 		assertThat(profiles).hasSize(1);
-		assertThat(profiles.getFirst().getProfileId()).isEqualTo(profile.getProfileIdAsUUID());
+		assertThat(profiles.getFirst().profileId()).isEqualTo(profile.getProfileIdAsUUID());
 
 		verify(playerProfileRepository).findAll();
 	}

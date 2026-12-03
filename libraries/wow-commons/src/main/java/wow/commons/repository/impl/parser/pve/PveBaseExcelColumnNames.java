@@ -9,9 +9,6 @@ public final class PveBaseExcelColumnNames {
 	public static final String ZONE_TYPE = "type";
 	public static final String ZONE_VERSION = "version";
 	public static final String ZONE_MAX_PLAYERS = "max_players";
-	public static final String ZONE_REQ_LVL = "req_lvl";
-	public static final String ZONE_MIN_LVL = "min_lvl";
-	public static final String ZONE_MAX_LVL = "max_lvl";
 
 	public static final String NPC_TYPE = "type";
 	public static final String NPC_BOSS = "boss";

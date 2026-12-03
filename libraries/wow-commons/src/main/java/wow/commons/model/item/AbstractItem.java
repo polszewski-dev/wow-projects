@@ -9,7 +9,6 @@ import wow.commons.model.config.Described;
 import wow.commons.model.config.TimeRestricted;
 import wow.commons.model.pve.PhaseId;
 
-import java.util.Arrays;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -60,36 +59,12 @@ public interface AbstractItem<T extends AbstractItemId> extends Described, TimeR
 		return getBasicItemInfo().sources();
 	}
 
-	default boolean isSourcedFromRaid() {
-		return anySource(ItemSource::isRaidDrop);
-	}
-
-	default boolean isSourcedFromInstance(String instanceName) {
-		return anySource(source -> source.zones().stream().anyMatch(x -> x.getName().equalsIgnoreCase(instanceName)));
-	}
-
-	default boolean isSourcedFromAnyInstance(String... instanceNames) {
-		return Arrays.stream(instanceNames).anyMatch(this::isSourcedFromInstance);
-	}
-
-	default boolean isPurchasedFromBadgeVendor() {
-		return anySource(ItemSource::isBadgeVendor);
-	}
-
-	default boolean isTradedFromToken() {
-		return anySource(ItemSource::isTraded);
-	}
-
 	default boolean isCrafted() {
 		return anySource(ItemSource::isCrafted);
 	}
 
 	default boolean isPvPReward() {
 		return anySource(ItemSource::isPvP);
-	}
-
-	default boolean isQuestReward() {
-		return anySource(ItemSource::isQuestReward);
 	}
 
 	default boolean isAvailableOnlyByQuests() {

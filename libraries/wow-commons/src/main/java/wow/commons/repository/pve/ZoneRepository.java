@@ -13,9 +13,5 @@ import java.util.Optional;
 public interface ZoneRepository {
 	Optional<Zone> getZone(int zoneId, PhaseId phaseId);
 
-	Optional<Zone> getZone(String name, PhaseId phaseId);
-
 	List<Zone> getAllInstances(PhaseId phaseId);
-
-	List<Zone> getAllRaids(PhaseId phaseId);
 }

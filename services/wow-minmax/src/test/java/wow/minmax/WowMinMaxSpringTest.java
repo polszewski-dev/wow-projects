@@ -18,14 +18,11 @@ import wow.commons.model.pve.PhaseId;
 import wow.commons.repository.item.EnchantRepository;
 import wow.commons.repository.item.GemRepository;
 import wow.commons.repository.item.ItemRepository;
-import wow.commons.repository.spell.SpellRepository;
 import wow.minmax.model.Player;
 import wow.minmax.model.PlayerId;
 import wow.minmax.model.PlayerProfile;
 import wow.minmax.model.impl.NonPlayerImpl;
 import wow.minmax.model.impl.PlayerImpl;
-import wow.minmax.service.StatsService;
-import wow.minmax.service.UpgradeService;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -58,16 +55,7 @@ public abstract class WowMinMaxSpringTest {
 	protected GemRepository gemRepository;
 
 	@Autowired
-	protected SpellRepository spellRepository;
-
-	@Autowired
 	protected CharacterService characterService;
-
-	@Autowired
-	protected UpgradeService upgradeService;
-
-	@Autowired
-	protected StatsService statsService;
 
 	protected void equipGearSet(Player player) {
 		characterService.equipGearSet(player, "Wowhead TBC P5 BiS");
@@ -78,11 +66,10 @@ public abstract class WowMinMaxSpringTest {
 	}
 
 	protected Gem getGem(String name) {
+		if (name.equals("Runed Crimson Spinel")) {
+			return gemRepository.getGem(GemId.of(32196), PHASE).orElseThrow();
+		}
 		return gemRepository.getGem(name, PHASE).orElseThrow();
-	}
-
-	protected Gem getGem(int gemId) {
-		return gemRepository.getGem(GemId.of(gemId), PHASE).orElseThrow();
 	}
 
 	protected Enchant getEnchant(String name) {

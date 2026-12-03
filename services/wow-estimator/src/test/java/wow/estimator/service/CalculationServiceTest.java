@@ -112,20 +112,20 @@ class CalculationServiceTest extends ServiceTest {
 	void getRotationStats() {
 		var stats = calculationService.getRotationStats(player, player.getRotation());
 
-		assertThat(stats.getDps()).isEqualTo(2799.67, PRECISION);
-		assertThat(stats.getTotalDamage()).isEqualTo(839903.18, PRECISION);
-		assertThat(stats.getStatList()).hasSize(2);
+		assertThat(stats.dps()).isEqualTo(2799.67, PRECISION);
+		assertThat(stats.totalDamage()).isEqualTo(839903.18, PRECISION);
+		assertThat(stats.statList()).hasSize(2);
 
-		var codStats = stats.getStatList().get(0);
-		var sbStats = stats.getStatList().get(1);
+		var codStats = stats.statList().get(0);
+		var sbStats = stats.statList().get(1);
 
-		assertThat(codStats.getSpell().getAbilityId()).isEqualTo(CURSE_OF_DOOM);
-		assertThat(codStats.getDamage()).isEqualTo(9630.22, PRECISION);
-		assertThat(codStats.getNumCasts()).isEqualTo(5);
+		assertThat(codStats.spell().getAbilityId()).isEqualTo(CURSE_OF_DOOM);
+		assertThat(codStats.damage()).isEqualTo(9630.22, PRECISION);
+		assertThat(codStats.numCasts()).isEqualTo(5);
 
-		assertThat(sbStats.getSpell().getAbilityId()).isEqualTo(SHADOW_BOLT);
-		assertThat(sbStats.getDamage()).isEqualTo(5024.67, PRECISION);
-		assertThat(sbStats.getNumCasts()).isEqualTo(157.57, PRECISION);
+		assertThat(sbStats.spell().getAbilityId()).isEqualTo(SHADOW_BOLT);
+		assertThat(sbStats.damage()).isEqualTo(5024.67, PRECISION);
+		assertThat(sbStats.numCasts()).isEqualTo(157.57, PRECISION);
 	}
 
 	@Test

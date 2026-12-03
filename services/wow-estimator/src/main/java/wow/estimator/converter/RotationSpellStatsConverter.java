@@ -16,9 +16,9 @@ public class RotationSpellStatsConverter implements Converter<RotationSpellStats
 	@Override
 	public RotationSpellStatsDTO doConvert(RotationSpellStats source) {
 		return new RotationSpellStatsDTO(
-				source.getSpell().getId().value(),
-				source.getNumCasts(),
-				source.getDamage()
+				source.spell().getId().value(),
+				source.numCasts(),
+				source.damage()
 		);
 	}
 }

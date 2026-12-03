@@ -25,9 +25,5 @@ public sealed interface AnyDuration extends Comparable<AnyDuration> permits Dura
 
 	boolean isInfinite();
 
-	default boolean isFinite() {
-		return !isInfinite();
-	}
-
 	double getSeconds();
 }

@@ -11,7 +11,6 @@ import wow.commons.model.effect.Effect;
 import wow.commons.model.spell.*;
 import wow.commons.model.talent.TalentTree;
 import wow.simulator.model.context.CommandContext;
-import wow.simulator.model.context.SpellCastContext;
 import wow.simulator.model.effect.EffectInstance;
 import wow.simulator.model.effect.impl.EffectInstanceImpl;
 import wow.simulator.model.event.EventBus;
@@ -101,7 +100,7 @@ public interface Unit extends Character, SimulationContextSource {
 
 	boolean canCast(Ability ability, PrimaryTarget primaryTarget);
 
-	SpellCostSnapshot paySpellCost(Ability ability, PrimaryTarget primaryTarget, SpellCastContext parentContext);
+	SpellCostSnapshot paySpellCost(Ability ability, PrimaryTarget primaryTarget);
 
 	SpellCastSnapshot getSpellCastSnapshot(Ability ability, Unit target);
 

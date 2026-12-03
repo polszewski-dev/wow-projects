@@ -15,8 +15,6 @@ public record Cost(
 		Coefficient coefficient,
 		Reagent reagent
 ) {
-	public static final Cost NONE = new Cost(ResourceType.MANA, 0, Percent.ZERO, Coefficient.NONE, null);
-
 	public Cost {
 		Objects.requireNonNull(resourceType);
 		Objects.requireNonNull(baseStatPct);

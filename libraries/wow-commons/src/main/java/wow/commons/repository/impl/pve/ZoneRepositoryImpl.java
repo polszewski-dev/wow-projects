@@ -5,7 +5,6 @@ import wow.commons.model.pve.PhaseId;
 import wow.commons.model.pve.Zone;
 import wow.commons.repository.impl.parser.pve.ZoneExcelParser;
 import wow.commons.repository.pve.ZoneRepository;
-import wow.commons.util.CollectionUtil;
 import wow.commons.util.GameVersionMap;
 
 import java.io.IOException;
@@ -36,22 +35,9 @@ public class ZoneRepositoryImpl implements ZoneRepository {
 	}
 
 	@Override
-	public Optional<Zone> getZone(String name, PhaseId phaseId) {
-		return zoneByName.getOptional(phaseId.getGameVersionId(), name)
-				.flatMap(CollectionUtil::getUniqueResult);
-	}
-
-	@Override
 	public List<Zone> getAllInstances(PhaseId phaseId) {
 		return zoneById.values(phaseId.getGameVersionId()).stream()
 				.filter(Zone::isInstance)
-				.toList();
-	}
-
-	@Override
-	public List<Zone> getAllRaids(PhaseId phaseId) {
-		return getAllInstances(phaseId).stream()
-				.filter(Zone::isRaid)
 				.toList();
 	}
 

@@ -14,26 +14,6 @@ public record WeaponStats(
 		double dps,
 		Duration speed
 ) {
-	public WeaponStats withDamageMin(int weaponDamageMin) {
-		return new WeaponStats(weaponDamageMin, damageMax, damageType, dps, speed);
-	}
-
-	public WeaponStats withDamageMax(int weaponDamageMax) {
-		return new WeaponStats(damageMin, weaponDamageMax, damageType, dps, speed);
-	}
-
-	public WeaponStats withDamageType(SpellSchool damageType) {
-		return new WeaponStats(damageMin, damageMax, damageType, dps, speed);
-	}
-
-	public WeaponStats withWeaponDps(double dps) {
-		return new WeaponStats(damageMin, damageMax, damageType, dps, speed);
-	}
-
-	public WeaponStats withWeaponSpeed(Duration speed) {
-		return new WeaponStats(damageMin, damageMax, damageType, dps, speed);
-	}
-
 	@Override
 	public String toString() {
 		return String.format(

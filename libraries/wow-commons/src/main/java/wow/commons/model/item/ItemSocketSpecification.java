@@ -31,10 +31,6 @@ public record ItemSocketSpecification(List<SocketType> socketTypes, Effect socke
 		return socketTypes.get(socketNo);
 	}
 
-	public boolean hasMetaSocket() {
-		return socketTypes.contains(SocketType.META);
-	}
-
 	@Override
 	public String toString() {
 		return String.format("%s, bonus: %s", socketTypes, socketBonus.getTooltip());

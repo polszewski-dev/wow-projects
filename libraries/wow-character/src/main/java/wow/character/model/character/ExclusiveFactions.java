@@ -37,10 +37,6 @@ public class ExclusiveFactions implements Copyable<ExclusiveFactions> {
 		return List.copyOf(factionsByGroup.values());
 	}
 
-	public Map<FactionExclusionGroupId, Faction> getFactionsByGroup() {
-		return Map.copyOf(factionsByGroup);
-	}
-
 	public List<String> getNameList() {
 		return factionsByGroup.values().stream()
 				.map(Faction::getName)

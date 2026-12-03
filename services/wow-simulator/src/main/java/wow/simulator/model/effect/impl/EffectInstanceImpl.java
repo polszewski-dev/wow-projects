@@ -152,11 +152,6 @@ public abstract class EffectInstanceImpl extends Action implements EffectInstanc
 	}
 
 	@Override
-	public boolean matches(AbilityId abilityId) {
-		return getSourceSpell() instanceof Ability a && a.getAbilityId().equals(abilityId);
-	}
-
-	@Override
 	public boolean matches(TalentTree tree) {
 		return getSourceSpell() instanceof ClassAbility a && a.getTalentTree() == tree;
 	}

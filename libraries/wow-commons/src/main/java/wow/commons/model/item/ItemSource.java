@@ -49,10 +49,6 @@ public sealed interface ItemSource {
 		return this instanceof NpcDrop;
 	}
 
-	default boolean isTrashDrop() {
-		return (isRaidDrop() || isDungeonDrop()) && npc() == null;
-	}
-
 	default boolean isWorldBossDrop() {
 		return (!isRaidDrop() && !isDungeonDrop()) && npc() != null && npc().isBoss();
 	}

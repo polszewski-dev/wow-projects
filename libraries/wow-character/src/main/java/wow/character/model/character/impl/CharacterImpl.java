@@ -174,7 +174,7 @@ public abstract class CharacterImpl implements Character {
 	@Override
 	public void setActivePet(PetCharacter activePet) {
 		if (this instanceof PetCharacter) {
-			throw new IllegalArgumentException("Pets cannnot have pets");
+			throw new IllegalArgumentException("Pets cannot have pets");
 		}
 		if (this.activePet != null) {
 			this.activePet.setMaster(null);

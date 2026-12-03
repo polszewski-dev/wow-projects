@@ -51,10 +51,6 @@ public enum PhaseId {
 		return this.compareTo(phaseId) <= 0;
 	}
 
-	public boolean isEarlier(PhaseId phaseId) {
-		return this.compareTo(phaseId) < 0;
-	}
-
 	public boolean isTheSameVersion(PhaseId phaseId) {
 		return this.gameVersionId == phaseId.getGameVersionId();
 	}

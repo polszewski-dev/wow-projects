@@ -21,13 +21,9 @@ public final class CommonColumnNames {
 	public static final String REQ_PROFESSION_SPEC = "req_prof_spec";
 	public static final String REQ_XFACTION = "req_xfaction";
 	public static final String REQ_PET = "req_pet";
-	public static final String REQ_SPELL = "req_spell";
 	public static final String REQ_TALENT = "req_talent";
-	public static final String REQ_TALENT_RANK = "req_talent_rank";
 	public static final String REQ_ROLE = "req_role";
 	public static final String REQ_MAX_LEVEL = "req_level_max";
-
-	public static final String PVE_ROLES = "pve_roles";
 
 	private static final String ATTR_ID = "id";
 	private static final String ATTR_VALUE = "value";

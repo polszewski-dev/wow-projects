@@ -29,16 +29,16 @@ public class PlayerProfileInfoConverter implements Converter<PlayerProfileInfo, 
 	@Override
 	public PlayerProfileInfoDTO doConvert(PlayerProfileInfo source) {
 		var latestSupportedVersionId = profileConfig.getLatestSupportedVersionId();
-		var characterClass = characterClassRepository.getCharacterClass(source.getCharacterClassId(), latestSupportedVersionId).orElseThrow();
-		var race = raceRepository.getRace(source.getRaceId(), latestSupportedVersionId).orElseThrow();
+		var characterClass = characterClassRepository.getCharacterClass(source.characterClassId(), latestSupportedVersionId).orElseThrow();
+		var race = raceRepository.getRace(source.raceId(), latestSupportedVersionId).orElseThrow();
 
 		return new PlayerProfileInfoDTO(
-				source.getProfileId(),
-				source.getProfileName(),
+				source.profileId(),
+				source.profileName(),
 				characterClassConverter.convert(characterClass),
 				raceConverter.convert(race),
-				source.getLastModified(),
-				source.getLastUsedPlayerId().toString()
+				source.lastModified(),
+				source.lastUsedPlayerId().toString()
 		);
 	}
 

@@ -4,7 +4,6 @@ import wow.commons.model.config.CharacterRestricted;
 import wow.commons.model.config.CharacterRestriction;
 import wow.commons.model.config.TimeRestricted;
 import wow.commons.model.config.TimeRestriction;
-import wow.commons.model.item.Enchant;
 
 import java.util.Objects;
 import java.util.Set;
@@ -32,9 +31,5 @@ public record FindUpgradesConfig(
 	@Override
 	public TimeRestriction getTimeRestriction() {
 		return timeRestriction;
-	}
-
-	public boolean isIncluded(Enchant x) {
-		return enchantNames.contains(x.getName());
 	}
 }

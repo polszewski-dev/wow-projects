@@ -180,12 +180,6 @@ public class Equipment {
 		}
 	}
 
-	public void unequip(ItemSlotGroup slotGroup) {
-		for (var slot : slotGroup.getSlots()) {
-			unequip(slot);
-		}
-	}
-
 	public void setEquipment(Equipment equipment) {
 		for (var itemSlot : values()) {
 			var item = equipment.get(itemSlot);

@@ -18,9 +18,9 @@ public class RotationStatsConverter implements Converter<RotationStats, Rotation
 	@Override
 	public RotationStatsDTO doConvert(RotationStats source) {
 		return new RotationStatsDTO(
-				rotationSpellStatsConverter.convertList(source.getStatList()),
-				source.getDps(),
-				source.getTotalDamage()
+				rotationSpellStatsConverter.convertList(source.statList()),
+				source.dps(),
+				source.totalDamage()
 		);
 	}
 }

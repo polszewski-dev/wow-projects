@@ -53,10 +53,6 @@ public record Attribute(
 		return scaling.getScaledValue(value, params);
 	}
 
-	public Attribute scale(double factor) {
-		return new Attribute(target, id, value * factor, condition, scaling);
-	}
-
 	public Attribute intScale(double factor) {
 		return new Attribute(target, id, (int) (value * factor), condition, scaling);
 	}

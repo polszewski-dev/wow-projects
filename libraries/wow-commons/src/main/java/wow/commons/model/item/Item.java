@@ -30,10 +30,6 @@ public interface Item extends AbstractItem<ItemId>, PveRoleClassified {
 		return getSocketSpecification().hasSockets();
 	}
 
-	default SocketType getSocketType(int i) {
-		return getSocketSpecification().getSocketType(i);
-	}
-
 	default List<SocketType> getSocketTypes() {
 		return getSocketSpecification().socketTypes();
 	}

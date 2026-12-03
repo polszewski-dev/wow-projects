@@ -64,12 +64,6 @@ public class Raid<M extends Character> {
 		return parties.get(idx);
 	}
 
-	public int getNumMembers() {
-		return parties.stream()
-				.mapToInt(Party::getNumMembers)
-				.sum();
-	}
-
 	public List<M> getMembers() {
 		return parties.stream()
 				.map(Party::getMembers)

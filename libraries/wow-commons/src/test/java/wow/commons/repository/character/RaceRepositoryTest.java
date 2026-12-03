@@ -25,12 +25,5 @@ class RaceRepositoryTest extends WowCommonsSpringTest {
 		assertThat(orc.getName()).isEqualTo("Orc");
 		assertThat(orc.getIcon()).isEqualTo("race_orc_male");
 		assertThat(orc.getSide()).isEqualTo(HORDE);
-
-//		assertThat(orc.getRacials().stream().map(Described::getName).toList()).hasSameElementsAs(List.of(
-//				"Axe Specialization",
-//				"Blood Fury",
-//				"Command",
-//				"Hardiness"
-//		));
 	}
 }

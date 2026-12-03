@@ -20,7 +20,6 @@ import wow.commons.model.spell.*;
 import wow.commons.model.talent.Talent;
 import wow.commons.model.talent.TalentTree;
 import wow.simulator.model.context.CommandContext;
-import wow.simulator.model.context.SpellCastContext;
 import wow.simulator.model.cooldown.CooldownInstance;
 import wow.simulator.model.cooldown.Cooldowns;
 import wow.simulator.model.effect.EffectInstance;
@@ -403,13 +402,13 @@ public abstract class UnitImpl extends CharacterImpl implements Unit, Simulation
 	}
 
 	@Override
-	public SpellCostSnapshot paySpellCost(Ability ability, PrimaryTarget primaryTarget, SpellCastContext parentContext) {
+	public SpellCostSnapshot paySpellCost(Ability ability, PrimaryTarget primaryTarget) {
 		var costSnapshot = getSpellCostSnapshot(ability, primaryTarget.getSingleTarget());
 		var cost = costSnapshot.getCostToPay();
 
 		getResources().pay(cost);
 
-		eventBus.costPaid(ability, cost, parentContext);
+		eventBus.costPaid(ability, cost);
 
 		if (cost.resourceType() == MANA && cost.amount() > 0) {
 			this.lastTimeManaSpent = now();

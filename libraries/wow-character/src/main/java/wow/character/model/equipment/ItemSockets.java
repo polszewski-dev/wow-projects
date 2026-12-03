@@ -103,10 +103,6 @@ public class ItemSockets implements Iterable<ItemSocket> {
 		return true;
 	}
 
-	public boolean hasMetaSocket() {
-		return specification.hasMetaSocket();
-	}
-
 	@Override
 	public Iterator<ItemSocket> iterator() {
 		return sockets.iterator();

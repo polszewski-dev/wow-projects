@@ -24,11 +24,6 @@ public record Percent(double value) implements Comparable<Percent> {
 		return value != 0 ? of(value) : null;
 	}
 
-	public static Percent fromMultiplier(double multiplier) {
-		double value = (multiplier - 1) * 100;
-		return of(value);
-	}
-
 	public static Percent parse(String value) {
 		if (value == null || value.isEmpty()) {
 			return null;
@@ -49,14 +44,6 @@ public record Percent(double value) implements Comparable<Percent> {
 		return value == 0;
 	}
 
-	public double toMultiplier() {
-		return 1 + value / 100;
-	}
-
-	public Percent negate() {
-		return of(-value);
-	}
-
 	public Percent add(Percent percent) {
 		if (this.isZero()) {
 			return percent;
@@ -69,14 +56,6 @@ public record Percent(double value) implements Comparable<Percent> {
 
 	public Percent subtract(Percent percent) {
 		return of(this.value - percent.value);
-	}
-
-	public Percent scale(double factor) {
-		return of(value * factor);
-	}
-
-	public Percent divide(double factor) {
-		return Percent.of(value / factor);
 	}
 
 	@Override

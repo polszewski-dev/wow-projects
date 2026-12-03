@@ -21,10 +21,8 @@ import wow.commons.repository.item.EnchantRepository;
 import wow.commons.repository.item.GemRepository;
 import wow.commons.repository.item.ItemRepository;
 import wow.commons.repository.pve.FactionRepository;
-import wow.commons.repository.pve.GameVersionRepository;
 import wow.commons.repository.pve.PhaseRepository;
 import wow.commons.repository.spell.BuffRepository;
-import wow.commons.repository.spell.SpellRepository;
 import wow.commons.repository.spell.TalentRepository;
 
 import static wow.commons.model.character.CharacterClassId.WARLOCK;
@@ -48,9 +46,6 @@ public abstract class WowCharacterSpringTest {
 	protected GemRepository gemRepository;
 
 	@Autowired
-	protected SpellRepository spellRepository;
-
-	@Autowired
 	protected TalentRepository talentRepository;
 
 	@Autowired
@@ -61,9 +56,6 @@ public abstract class WowCharacterSpringTest {
 
 	@Autowired
 	protected CharacterService characterService;
-
-	@Autowired
-	protected GameVersionRepository gameVersionRepository;
 
 	@Autowired
 	protected PhaseRepository phaseRepository;

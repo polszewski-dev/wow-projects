@@ -59,12 +59,6 @@ public class Talents {
 		}
 	}
 
-	public boolean hasMaxRank(String name) {
-		var talent = talentByName.get(name);
-
-		return talent != null && talent.getRank() == talent.getMaxRank();
-	}
-
 	public int getRank(String name) {
 		var talent = talentByName.get(name);
 

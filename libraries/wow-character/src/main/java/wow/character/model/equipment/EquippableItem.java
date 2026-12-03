@@ -5,10 +5,8 @@ import wow.commons.model.categorization.ItemSlot;
 import wow.commons.model.categorization.ItemType;
 import wow.commons.model.effect.Effect;
 import wow.commons.model.item.*;
-import wow.commons.model.spell.ActivatedAbility;
 
 import java.util.List;
-import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
@@ -76,10 +74,6 @@ public class EquippableItem implements Copyable<EquippableItem> {
 		return item.getItemSet();
 	}
 
-	public Set<ItemSource> getSources() {
-		return item.getSources();
-	}
-
 	public boolean isUnique() {
 		return item.isUnique();
 	}
@@ -90,10 +84,6 @@ public class EquippableItem implements Copyable<EquippableItem> {
 
 	public int getSocketCount() {
 		return item.getSocketCount();
-	}
-
-	public boolean hasSockets() {
-		return item.hasSockets();
 	}
 
 	public SocketType getSocketType(int i) {
@@ -171,14 +161,6 @@ public class EquippableItem implements Copyable<EquippableItem> {
 
 	public int getGemCount(SocketType socketType) {
 		return sockets.getGemCount(socketType);
-	}
-
-	public boolean hasActivatedAbility() {
-		return item.getActivatedAbility() != null;
-	}
-
-	public ActivatedAbility getActivatedAbility() {
-		return item.getActivatedAbility();
 	}
 
 	public WeaponStats getWeaponStats() {
